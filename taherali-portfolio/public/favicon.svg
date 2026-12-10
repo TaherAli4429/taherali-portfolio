@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="12" fill="#0E0E0C" />
-  <rect x="1.5" y="1.5" width="61" height="61" rx="10.5" stroke="#F4F1EA" stroke-opacity="0.16" stroke-width="1.5" />
-  <path d="M13 20H31V25H24.5V44H19.5V25H13V20Z" fill="#F4F1EA" />
-  <path d="M33 20H51V25H44.5V44H39.5V25H33V20Z" fill="#F4F1EA" />
-  <circle cx="50" cy="42" r="3.2" fill="#2F5BFF" />
+  <defs>
+    <linearGradient id="taher-fav" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8E6FCE" />
+      <stop offset="100%" stop-color="#5E40A6" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0A0A0A" />
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="url(#taher-fav)" stroke-width="2" />
+  <path d="M14 21H31V26.5H25V44H20V26.5H14V21Z" fill="#FFFFFF" />
+  <path d="M33 21H50V26.5H44V44H39V26.5H33V21Z" fill="#8E6FCE" />
 </svg>

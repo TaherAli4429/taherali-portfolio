@@ -1,43 +1,75 @@
 // ============================================================
-// portfolioData.js — Single source of truth for Taherali Tharadara
-// Edit ONLY this file to update links, screenshots, or copy.
-// All facts strictly match Taherali_Tharadara_Resume.pdf.
+// portfolioData.js — Centralized configuration & placeholders for Taherali Tharadara
+// Edit ONLY this file to update links, screenshots, certificates, or text.
+// Every fact is derived strictly from Taherali_Tharadara_Resume.pdf.
 // ============================================================
 
 // ------------------------------------------------------------
-// VERIFIED LINKS & CLEARLY NAMED PLACEHOLDERS
+// VERIFIED LINKS & NAMED PLACEHOLDERS
 // ------------------------------------------------------------
 export const GITHUB_URL = "https://github.com/TaherAli4429";
 export const LINKEDIN_URL = "https://linkedin.com/in/taheralitharadara-2321442b9";
 export const CERTIFICATES_DRIVE_URL =
   "https://drive.google.com/drive/folders/1U-zEZv8El-Xlo1NVv1osoEfC_NizAxJ4?usp=sharing";
 
-// Project repository URLs (fill with exact repo URLs when published)
-export const PROJECT_FD_GREENSBYINSPIRE_REPO_URL = ""; // Placeholder: e.g. "https://github.com/TaherAli4429/Fd_greensbyinspire"
-export const PROJECT_BBS_ADMINPANEL_REPO_URL = ""; // Placeholder: e.g. "https://github.com/TaherAli4429/bbs_adminpanel"
-export const PROJECT_AI_CAREERSYNC_REPO_URL = ""; // Placeholder: e.g. "https://github.com/TaherAli4429/AI-CareerSync"
+// Optional social placeholders (add URLs when you want them shown in SocialDock)
+export const INSTAGRAM_URL = ""; // PLACEHOLDER_INSTAGRAM_URL
+export const WHATSAPP_URL = ""; // PLACEHOLDER_WHATSAPP_URL
+
+// Project repository URLs (fill with exact repo links when published; falls back to GITHUB_URL)
+export const PROJECT_FD_GREENSBYINSPIRE_REPO_URL = ""; // PLACEHOLDER_FD_GREENSBYINSPIRE_REPO
+export const PROJECT_BBS_ADMINPANEL_REPO_URL = ""; // PLACEHOLDER_BBS_ADMINPANEL_REPO
+export const PROJECT_AI_CAREERSYNC_REPO_URL = ""; // PLACEHOLDER_AI_CAREERSYNC_REPO
 
 // Project live demo URLs (fill when hosted)
-export const PROJECT_FD_GREENSBYINSPIRE_DEMO_URL = ""; // Placeholder
-export const PROJECT_BBS_ADMINPANEL_DEMO_URL = ""; // Placeholder
-export const PROJECT_AI_CAREERSYNC_DEMO_URL = ""; // Placeholder
+export const PROJECT_FD_GREENSBYINSPIRE_DEMO_URL = ""; // PLACEHOLDER_FD_GREENSBYINSPIRE_DEMO
+export const PROJECT_BBS_ADMINPANEL_DEMO_URL = ""; // PLACEHOLDER_BBS_ADMINPANEL_DEMO
+export const PROJECT_AI_CAREERSYNC_DEMO_URL = ""; // PLACEHOLDER_AI_CAREERSYNC_DEMO
 
-// Project screenshot asset paths or imports (null renders clean device wireframe mockups)
-export const PROJECT_FD_GREENSBYINSPIRE_SCREENSHOT = null; // Placeholder: e.g. "/screenshots/fd_greensbyinspire.webp"
-export const PROJECT_BBS_ADMINPANEL_SCREENSHOT = null; // Placeholder: e.g. "/screenshots/bbs_adminpanel.webp"
-export const PROJECT_AI_CAREERSYNC_SCREENSHOT = null; // Placeholder: e.g. "/screenshots/ai_careersync.webp"
+// Project screenshot asset URLs/imports (null renders device mockup frames)
+export const PROJECT_FD_GREENSBYINSPIRE_SCREENSHOT = null; // PLACEHOLDER_FD_GREENSBYINSPIRE_SCREENSHOT
+export const PROJECT_BBS_ADMINPANEL_SCREENSHOT = null; // PLACEHOLDER_BBS_ADMINPANEL_SCREENSHOT
+export const PROJECT_AI_CAREERSYNC_SCREENSHOT = null; // PLACEHOLDER_AI_CAREERSYNC_SCREENSHOT
 
-// Individual certificate entries (fill when adding per-certificate breakdown alongside CERTIFICATES_DRIVE_URL)
+// Certificate entries (populate with local images/PDFs when ready alongside CERTIFICATES_DRIVE_URL)
 export const CERTIFICATE_ITEMS = [
-  // Example placeholder object:
-  // { id: "cert-1", title: "PLACEHOLDER_CERT_TITLE", issuer: "PLACEHOLDER_ISSUER", date: "YYYY", url: "PLACEHOLDER_VERIFY_URL" }
+  {
+    id: "cert-archive-drive",
+    title: "All Certificates Archive",
+    issuer: "Google Drive Folder (Resume Link)",
+    year: "Verified",
+    image: null, // PLACEHOLDER_CERT_IMAGE_1
+    url: CERTIFICATES_DRIVE_URL,
+    isPlaceholder: false,
+    note: "Complete collection of verified certificates linked directly from my resume.",
+  },
+  {
+    id: "cert-slot-1",
+    title: "Certificate Slot 01",
+    issuer: "PLACEHOLDER_ISSUER",
+    year: "YYYY",
+    image: null, // PLACEHOLDER_CERT_IMAGE_2
+    url: "", // PLACEHOLDER_CERT_URL_2
+    isPlaceholder: true,
+    note: "Add certificate image path and verification URL in src/data/portfolioData.js.",
+  },
+  {
+    id: "cert-slot-2",
+    title: "Certificate Slot 02",
+    issuer: "PLACEHOLDER_ISSUER",
+    year: "YYYY",
+    image: null, // PLACEHOLDER_CERT_IMAGE_3
+    url: "", // PLACEHOLDER_CERT_URL_3
+    isPlaceholder: true,
+    note: "Add certificate image path and verification URL in src/data/portfolioData.js.",
+  },
 ];
 
-// EmailJS optional credentials (falls back cleanly to prefilled mailto: when blank)
+// EmailJS optional keys (contact form opens prefilled mailto: draft until filled)
 export const EMAILJS_CONFIG = {
-  serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID || "", // Placeholder: VITE_EMAILJS_SERVICE_ID
-  templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "", // Placeholder: VITE_EMAILJS_TEMPLATE_ID
-  publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "", // Placeholder: VITE_EMAILJS_PUBLIC_KEY
+  serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID || "", // PLACEHOLDER_VITE_EMAILJS_SERVICE_ID
+  templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "", // PLACEHOLDER_VITE_EMAILJS_TEMPLATE_ID
+  publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "", // PLACEHOLDER_VITE_EMAILJS_PUBLIC_KEY
 };
 
 // ------------------------------------------------------------
@@ -47,33 +79,32 @@ export const personalInfo = {
   name: "Taherali Tharadara",
   firstName: "Taherali",
   lastName: "Tharadara",
-  initials: "TT",
+  brandName: "Taher",
+  title: "Flutter Developer & Backend Engineer",
   location: "Bengaluru, India",
   timezone: "Asia/Kolkata",
-  email: "tharadrataher@gmail.com",
   phone: "+91 7984101767",
   phoneHref: "tel:+917984101767",
-  availability: "Open to internships & full-time roles",
+  email: "tharadrataher@gmail.com",
   resumeUrl: "/Taherali_Tharadara_Resume.pdf",
   resumeFileName: "Taherali_Tharadara_Resume.pdf",
-  roles: [
-    "Flutter Developer",
-    "Software Engineer",
-    "Java Developer",
-    "Backend Application Developer",
-  ],
   heroSummary:
-    "I build cross-platform Flutter apps and REST-backed applications in Java, Spring Boot, Python, and MySQL.",
+    "Flutter apps, REST APIs, and Spring Boot backends — 1 year 8 months shipping cross-platform mobile products.",
+  summary:
+    "Flutter Developer with 1 year 8 months of internship experience building cross-platform mobile apps with Flutter and Dart. Experienced in REST API integration and responsive UIs, with backend fundamentals in Java, Python, Spring Boot and MySQL.",
 };
 
 export const socialLinks = {
   github: GITHUB_URL,
   linkedin: LINKEDIN_URL,
+  instagram: INSTAGRAM_URL,
+  whatsapp: WHATSAPP_URL,
   email: `mailto:${personalInfo.email}`,
   certificatesArchive: CERTIFICATES_DRIVE_URL,
 };
 
 export const navigationLinks = [
+  { id: "home", label: "Home", href: "#home" },
   { id: "about", label: "About", href: "#about" },
   { id: "skills", label: "Skills", href: "#skills" },
   { id: "projects", label: "Projects", href: "#projects" },
@@ -83,133 +114,130 @@ export const navigationLinks = [
 ];
 
 // ------------------------------------------------------------
-// ABOUT (First-person, grounded strictly in resume)
+// ABOUT (Resume-only facts & real counters)
 // ------------------------------------------------------------
 export const aboutContent = {
-  index: "01",
-  label: "About",
-  headline: "Mobile engineer grounded in backend systems.",
+  badge: "About Me",
+  headline: "Flutter developer building mobile UIs and backend foundations.",
   paragraphs: [
-    "I am Taherali Tharadara, a Flutter Developer and Software Engineer based in Bengaluru, pursuing my Master of Computer Applications (MCA) at REVA University (2025–2027) after completing my BCA from Hemchandracharya North Gujarat University (2022–2025).",
-    "Over 1 year and 8 months as a Flutter Developer Intern at Inspire Software Co., I shipped cross-platform mobile applications in Flutter and Dart using MVVM architecture, reusable widget systems, navigation, state management, and REST API integration.",
-    "Alongside mobile engineering, I work with Java, Python, Spring Boot, MySQL, Data Structures, Algorithms, and MVC architecture—focusing on predictable code structure, clean debugging, and reliable backend integration.",
+    "I'm Taherali Tharadara, a Flutter Developer and Backend Engineer based in Bengaluru, pursuing my Master of Computer Applications (MCA) at REVA University (2025–2027) after completing my BCA at Hemchandracharya North Gujarat University (2022–2025).",
+    "Across 1 year and 8 months as a Flutter Developer Intern at Inspire Software Co., I built cross-platform mobile apps with Flutter and Dart following MVVM architecture—crafting reusable widgets, navigation, state management, and REST API communication.",
+    "Outside mobile UIs, I work with Java, Python, Spring Boot, MySQL, Data Structures, Algorithms, and MVC architecture—focusing on software engineering, backend systems, and scalable applications.",
   ],
-  facts: [
-    { label: "Location", value: "Bengaluru, India" },
-    { label: "Internship", value: "1 Year 8 Months · Flutter & Dart" },
-    { label: "Current Degree", value: "MCA · REVA University (2025–2027)" },
-    { label: "Interests", value: "Software Engineering, Backend Systems, Java, Scalable Apps" },
-  ],
-  metrics: [
-    { target: 20, suffix: " mo", label: "Flutter Internship" },
-    { target: 3, suffix: "", label: "Featured Projects" },
-    { target: 2, suffix: "", label: "CS Degrees (BCA & MCA)" },
+  highlights: ["Flutter & Dart", "MVVM", "REST APIs", "Java", "Spring Boot", "MySQL"],
+  interests: ["Software engineering", "Backend systems", "Java", "Scalable applications"],
+  counters: [
+    { target: 1.8, decimals: 1, suffix: " yr", label: "Internship Experience" },
+    { target: 3, decimals: 0, suffix: "", label: "Featured Projects" },
+    { target: 4, decimals: 0, suffix: "", label: "Core Languages" },
   ],
 };
 
 // ------------------------------------------------------------
-// SKILLS (Grouped + Marquee — NO percentage bars)
+// SKILLS (Grouped cards + two marquee rows; NO percentage bars)
 // ------------------------------------------------------------
 export const skillsContent = {
-  index: "02",
-  label: "Capabilities",
-  headline: "Languages, frameworks & engineering tools.",
-  intro:
-    "Every technology below comes directly from my internship work, academic coursework, and shipped application projects.",
+  badge: "Technical Skills",
+  headline: "Stack & fundamentals.",
   groups: [
     {
       id: "mobile",
       title: "Mobile",
-      summary: "Cross-platform mobile UI, state flow, and MVVM separation.",
-      items: [
-        { name: "Flutter", note: "Cross-platform UI framework" },
-        { name: "Dart", note: "Primary mobile application language" },
-        { name: "Cross-platform App Development", note: "Shared mobile codebase" },
-        { name: "MVVM Architecture", note: "Model-View-ViewModel separation" },
-      ],
+      skills: ["Flutter", "Dart", "Cross-platform Development", "MVVM Architecture"],
     },
     {
       id: "backend",
       title: "Backend & Data",
-      summary: "Server-side fundamentals, API integration, and relational storage.",
-      items: [
-        { name: "Spring Boot", note: "Java backend framework" },
-        { name: "REST APIs", note: "Client-server JSON communication" },
-        { name: "MySQL", note: "Relational schema & queries" },
-        { name: "API Integration", note: "Mobile-to-backend integration" },
-      ],
+      skills: ["Spring Boot", "REST APIs", "MySQL", "API Integration"],
     },
     {
       id: "languages",
-      title: "Languages & Core CS",
-      summary: "Multi-language foundations and computer science fundamentals.",
-      items: [
-        { name: "Java", note: "Backend & OOP language" },
-        { name: "Python", note: "Application & scripting logic" },
-        { name: "C", note: "Procedural & memory fundamentals" },
-        { name: "Data Structures", note: "Problem solving & collections" },
-        { name: "Algorithms", note: "Complexity & logic design" },
-        { name: "OOP", note: "Object-oriented design" },
-        { name: "MVC Architecture", note: "Controller & model separation" },
-      ],
+      title: "Languages & CS",
+      skills: ["Dart", "Java", "Python", "C", "DSA", "OOP", "MVC Architecture"],
     },
     {
       id: "tools",
-      title: "Tools & Workflow",
-      summary: "Version control, API verification, and runtime debugging.",
-      items: [
-        { name: "Git", note: "Distributed version control" },
-        { name: "GitHub", note: "Repositories & collaboration" },
-        { name: "Postman", note: "REST endpoint testing" },
-        { name: "Debugging", note: "Issue diagnosis & stability" },
-      ],
+      title: "Tools & Quality",
+      skills: ["Git", "GitHub", "Postman", "Debugging"],
     },
   ],
-  marqueeItems: [
+  marqueeRowA: [
     { id: "flutter", label: "Flutter" },
     { id: "dart", label: "Dart" },
     { id: "java", label: "Java" },
     { id: "springboot", label: "Spring Boot" },
     { id: "python", label: "Python" },
     { id: "mysql", label: "MySQL" },
+  ],
+  marqueeRowB: [
     { id: "c", label: "C" },
+    { id: "rest", label: "REST APIs" },
+    { id: "mvvm", label: "MVVM" },
     { id: "git", label: "Git" },
     { id: "github", label: "GitHub" },
     { id: "postman", label: "Postman" },
-    { id: "rest", label: "REST APIs" },
-    { id: "mvvm", label: "MVVM" },
   ],
 };
 
 // ------------------------------------------------------------
-// PROJECTS (Resume-only, with device frame type)
+// PROCESS (Scroll-drawn SVG workflow)
+// ------------------------------------------------------------
+export const processContent = {
+  badge: "Engineering Approach",
+  headline: "How I build applications.",
+  steps: [
+    {
+      number: "01",
+      title: "Model Data & Requirements",
+      description:
+        "Map screen flows, relational MySQL tables, and clear MVVM/MVC responsibilities before writing widgets.",
+    },
+    {
+      number: "02",
+      title: "Compose Reusable Flutter UI",
+      description:
+        "Build responsive cross-platform layouts in Dart with modular widgets, navigation routes, and state management.",
+    },
+    {
+      number: "03",
+      title: "Build & Connect REST APIs",
+      description:
+        "Pair Spring Boot / Java backend fundamentals with reliable HTTP integration and Postman verification.",
+    },
+    {
+      number: "04",
+      title: "Debug, Test & Refine",
+      description:
+        "Resolve edge cases, profile widget rebuilds for smooth frame rates, and collaborate cleanly via Git & GitHub.",
+    },
+  ],
+};
+
+// ------------------------------------------------------------
+// PROJECTS (Resume-only)
 // ------------------------------------------------------------
 export const projectsContent = {
-  index: "03",
-  label: "Selected Work",
-  headline: "Projects built & shipped.",
+  badge: "Featured Work",
+  headline: "Selected projects.",
   projects: [
     {
       id: "fd-greensbyinspire",
       number: "01",
       title: "Fd_greensbyinspire",
-      category: "Grocery Delivery Mobile App",
+      category: "Grocery Delivery App",
       role: "Flutter Developer",
       deviceType: "phone",
-      problem:
-        "Grocery shoppers needed a single mobile flow to search daily essentials, maintain a persistent cart across screens, manage delivery addresses, and place orders.",
-      solution:
-        "Built a complete Flutter application connected to backend REST services with modern responsive UI screens, address management, and persistent cart state.",
-      stackSummary: "Flutter · Dart · REST APIs · Persistent Cart",
-      tags: ["Flutter", "Dart", "REST APIs", "Backend Integration", "Persistent Cart"],
+      description:
+        "Complete Flutter grocery delivery mobile application with backend integration, modern UI design, and persistent cart management—allowing users to search products, manage carts, configure delivery addresses, and place orders.",
       highlights: [
-        "Product search across grocery items",
-        "Add/update items with persistent cart management",
-        "Delivery address selection & order placement",
+        "Product search & catalog browsing",
+        "Persistent shopping cart management",
+        "Delivery address management & order placement",
       ],
-      repoUrl: PROJECT_FD_GREENSBYINSPIRE_REPO_URL || GITHUB_URL,
-      repoIsProfileFallback: !PROJECT_FD_GREENSBYINSPIRE_REPO_URL,
-      demoUrl: PROJECT_FD_GREENSBYINSPIRE_DEMO_URL || null,
+      tags: ["Flutter", "Dart", "REST APIs", "Backend Integration", "Persistent Cart"],
+      githubUrl: PROJECT_FD_GREENSBYINSPIRE_REPO_URL || GITHUB_URL,
+      isProfileFallback: !PROJECT_FD_GREENSBYINSPIRE_REPO_URL,
+      liveUrl: PROJECT_FD_GREENSBYINSPIRE_DEMO_URL || null,
       screenshot: PROJECT_FD_GREENSBYINSPIRE_SCREENSHOT,
     },
     {
@@ -218,21 +246,18 @@ export const projectsContent = {
       title: "bbs_adminpanel",
       category: "Banquet Booking System",
       role: "Cross-Platform Flutter Developer",
-      deviceType: "browser",
-      problem:
-        "Finding, inspecting, and managing banquet hall reservations for weddings, parties, and corporate events often breaks down across disjointed tools.",
-      solution:
-        "Developed a cross-platform Flutter application with a clear interface to browse venues, inspect hall details, and manage bookings with scalability and speed in mind.",
-      stackSummary: "Flutter · Dart · Cross-Platform UI · Booking Management",
-      tags: ["Flutter", "Dart", "Cross-Platform", "Booking Management", "Admin Panel"],
+      deviceType: "phone",
+      description:
+        "Cross-platform Flutter application designed to streamline finding and reserving banquet halls for weddings, parties, and corporate events—built with a user-friendly interface to browse venues, inspect details, and manage bookings at scale.",
       highlights: [
-        "Venue browsing & detailed hall views",
-        "Booking workflow for weddings, parties & corporate events",
-        "Performance- and scalability-oriented UI structure",
+        "Browse banquet venues & view full details",
+        "Reserve halls for weddings, parties & corporate events",
+        "Designed for performance and scalability",
       ],
-      repoUrl: PROJECT_BBS_ADMINPANEL_REPO_URL || GITHUB_URL,
-      repoIsProfileFallback: !PROJECT_BBS_ADMINPANEL_REPO_URL,
-      demoUrl: PROJECT_BBS_ADMINPANEL_DEMO_URL || null,
+      tags: ["Flutter", "Dart", "Cross-Platform", "Booking Management", "Scalable UI"],
+      githubUrl: PROJECT_BBS_ADMINPANEL_REPO_URL || GITHUB_URL,
+      isProfileFallback: !PROJECT_BBS_ADMINPANEL_REPO_URL,
+      liveUrl: PROJECT_BBS_ADMINPANEL_DEMO_URL || null,
       screenshot: PROJECT_BBS_ADMINPANEL_SCREENSHOT,
     },
     {
@@ -241,21 +266,18 @@ export const projectsContent = {
       title: "AI CareerSync",
       category: "AI-Powered Career Platform",
       role: "Application Developer",
-      deviceType: "phone",
-      problem:
-        "Job seekers struggle to turn raw resumes into actionable skill-gap insights and targeted role matches.",
-      solution:
-        "Built a career development platform powered by Google Gemini AI delivering intelligent resume analysis, personalized coaching, skill-gap analytics, and AI-driven job matching.",
-      stackSummary: "Google Gemini AI · Resume Analysis · Career Analytics",
-      tags: ["Google Gemini AI", "Resume Analysis", "Career Coaching", "Skill Gap Analytics"],
+      deviceType: "browser",
+      description:
+        "Career development platform powered by Google Gemini AI providing intelligent resume analysis, personalized career coaching, skill-gap analytics, and AI-driven job matching.",
       highlights: [
-        "Intelligent resume analysis powered by Google Gemini AI",
-        "Personalized career coaching & skill gap analytics",
+        "Intelligent resume analysis with Google Gemini AI",
+        "Personalized career coaching & skill-gap analytics",
         "AI-driven job matching workflows",
       ],
-      repoUrl: PROJECT_AI_CAREERSYNC_REPO_URL || GITHUB_URL,
-      repoIsProfileFallback: !PROJECT_AI_CAREERSYNC_REPO_URL,
-      demoUrl: PROJECT_AI_CAREERSYNC_DEMO_URL || null,
+      tags: ["Google Gemini AI", "Resume Analysis", "Skill-Gap Analytics", "Job Matching"],
+      githubUrl: PROJECT_AI_CAREERSYNC_REPO_URL || GITHUB_URL,
+      isProfileFallback: !PROJECT_AI_CAREERSYNC_REPO_URL,
+      liveUrl: PROJECT_AI_CAREERSYNC_DEMO_URL || null,
       screenshot: PROJECT_AI_CAREERSYNC_SCREENSHOT,
     },
   ],
@@ -265,23 +287,22 @@ export const projectsContent = {
 // EXPERIENCE (Resume-only)
 // ------------------------------------------------------------
 export const experienceContent = {
-  index: "04",
-  label: "Experience",
-  headline: "1 year 8 months of production mobile engineering.",
+  badge: "Experience",
+  headline: "Professional experience.",
   entries: [
     {
       id: "inspire-software-co",
       role: "Flutter Developer Intern",
       organization: "Inspire Software Co.",
       location: "Siddhpur, Gujarat, India",
-      duration: "March 2024 – October 2025",
-      tenure: "1 Year 8 Months",
+      duration: "Mar 2024 – Oct 2025",
+      tenure: "1 yr 8 mo",
       bullets: [
-        "Developed cross-platform mobile applications using Flutter and Dart, following the MVVM architecture.",
-        "Built responsive, user-friendly interfaces using reusable widgets, app navigation, and state management.",
-        "Integrated REST APIs to enable communication between mobile applications and backend services.",
-        "Debugged, tested, and resolved issues to improve app performance and user experience.",
-        "Collaborated with the development team in a professional, responsible manner.",
+        "Developed cross-platform mobile apps with Flutter and Dart following MVVM architecture.",
+        "Built responsive UIs using reusable widgets, app navigation, and state management.",
+        "Integrated REST APIs to connect mobile applications with backend services.",
+        "Debugged and tested applications to improve runtime performance and user experience.",
+        "Collaborated closely with the development team in a professional delivery workflow.",
       ],
       tags: ["Flutter", "Dart", "MVVM", "REST APIs", "State Management", "Debugging"],
     },
@@ -289,45 +310,29 @@ export const experienceContent = {
 };
 
 // ------------------------------------------------------------
-// EDUCATION & CERTIFICATES (Resume-only)
+// EDUCATION (Resume-only, with completion ratio for ring animation)
 // ------------------------------------------------------------
 export const educationContent = {
-  index: "05",
-  label: "Education & Credentials",
-  headline: "Academic foundation & verified certificates.",
+  badge: "Education",
+  headline: "Academic background.",
   degrees: [
     {
       id: "reva-mca",
       degree: "Master of Computer Applications (MCA)",
-      institution: "REVA University, Bengaluru",
+      institution: "REVA University",
+      location: "Bengaluru, India",
       duration: "2025 – 2027",
       status: "Pursuing",
-      location: "Bengaluru, India",
+      progressPercent: 50,
     },
     {
       id: "hngu-bca",
-      degree: "Bachelor of Computer Application (BCA)",
+      degree: "Bachelor of Computer Applications (BCA)",
       institution: "Hemchandracharya North Gujarat University",
+      location: "Gujarat, India",
       duration: "2022 – 2025",
       status: "Completed",
-      location: "Gujarat, India",
+      progressPercent: 100,
     },
   ],
-  certificates: {
-    archiveLabel: "All Certificates (Google Drive)",
-    archiveUrl: CERTIFICATES_DRIVE_URL,
-    note: "Verified certificate files referenced on my resume are accessible in the linked folder.",
-    items: CERTIFICATE_ITEMS,
-  },
-};
-
-// ------------------------------------------------------------
-// CONTACT & FOOTER
-// ------------------------------------------------------------
-export const contactContent = {
-  index: "06",
-  label: "Contact",
-  headline: "Let's build something reliable.",
-  subline:
-    "Available for Flutter, Java, and backend software engineering roles or internships in Bengaluru and remote.",
 };

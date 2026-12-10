@@ -6,13 +6,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Initializes Lenis smooth scrolling synchronized with GSAP ScrollTrigger.
- * Disabled when prefers-reduced-motion: reduce is active.
+ * Syncs Lenis smooth scrolling with GSAP ScrollTrigger via gsap.ticker
+ * and refreshes ScrollTrigger after fonts and images finish loading.
  */
-export const useLenisScroll = () => {
+export const useLenisSetup = () => {
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
+      ScrollTrigger.refresh();
       return undefined;
     }
 
@@ -26,15 +27,23 @@ export const useLenisScroll = () => {
     window.__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
 
-    const tick = (time) => {
+    const onTick = (time) => {
       lenis.raf(time * 1000);
     };
 
-    gsap.ticker.add(tick);
+    gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
 
+    const refreshTriggers = () => ScrollTrigger.refresh();
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(refreshTriggers);
+    }
+    window.addEventListener('load', refreshTriggers);
+
     return () => {
-      gsap.ticker.remove(tick);
+      window.removeEventListener('load', refreshTriggers);
+      gsap.ticker.remove(onTick);
       lenis.destroy();
       delete window.__lenis;
     };
@@ -43,12 +52,12 @@ export const useLenisScroll = () => {
 
 export const scrollToSection = (href) => {
   if (!href || !href.startsWith('#')) return;
-  const target = document.querySelector(href);
-  if (!target) return;
+  const el = document.querySelector(href);
+  if (!el) return;
 
   if (window.__lenis) {
-    window.__lenis.scrollTo(target, { offset: 0 });
+    window.__lenis.scrollTo(el, { offset: 0 });
   } else {
-    target.scrollIntoView({ behavior: 'smooth' });
+    el.scrollIntoView({ behavior: 'smooth' });
   }
 };
