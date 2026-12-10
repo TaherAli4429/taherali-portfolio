@@ -1,230 +1,283 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
+import { Moon, Sun, Menu, X, ArrowUpRight } from 'lucide-react';
 import { navigationLinks, personalInfo } from '../data/portfolioData';
-import { BrandMonogram, ArrowUpRightIcon } from './Icons';
-import { MagneticWrapper } from './MotionPrimitives';
+import { useTheme } from '../hooks/useTheme';
+import { scrollToSection } from '../hooks/useLenisScroll';
 import { EASE_EDITORIAL } from '../constants/motion';
 
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
+  const { theme, toggleTheme } = useTheme();
+  const [hidden, setHidden] = useState(false);
+  const [elevated, setElevated] = useState(false);
+  const [activeId, setActiveId] = useState('');
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const lastScrollY = useRef(0);
 
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
+  const progressScale = useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 32,
     restDelta: 0.001,
   });
 
   useEffect(() => {
     const onScroll = () => {
-      setIsScrolled(window.scrollY > 36);
+      const currentY = window.scrollY;
+      setElevated(currentY > 24);
+
+      if (mobileOpen) {
+        setHidden(false);
+      } else if (currentY > 110 && currentY > lastScrollY.current + 6) {
+        setHidden(true);
+      } else if (currentY < lastScrollY.current - 6 || currentY <= 90) {
+        setHidden(false);
+      }
+
+      lastScrollY.current = currentY;
     };
-    onScroll();
+
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [mobileOpen]);
 
   useEffect(() => {
-    const sectionIds = navigationLinks.map((l) => l.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
+    const sections = navigationLinks
+      .map((l) => document.getElementById(l.id))
       .filter(Boolean);
 
-    if (!elements.length) return undefined;
+    if (!sections.length) return undefined;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
-          .filter((entry) => entry.isIntersecting)
+          .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
         if (visible.length > 0) {
-          setActiveSection(visible[0].target.id);
+          setActiveId(visible[0].target.id);
         }
       },
-      {
-        rootMargin: '-28% 0px -52% 0px',
-        threshold: [0.1, 0.25, 0.5],
-      }
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.3, 0.5] }
     );
 
-    elements.forEach((el) => observer.observe(el));
+    sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setIsOpen(false);
+      if (e.key === 'Escape') setMobileOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleLinkClick = (id) => {
-    setActiveSection(id);
-    setIsOpen(false);
+  const handleNavClick = (e, href, id) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    if (id) setActiveId(id);
+    scrollToSection(href);
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50">
+    <>
       {/* Scroll Progress Hairline */}
       <motion.div
-        style={{ scaleX }}
-        className="h-[2px] w-full origin-left bg-gradient-to-r from-[#C8FF2E] via-[#A3E635] to-[#8B5CF6]"
+        style={{ scaleX: progressScale, backgroundColor: 'var(--accent)' }}
+        className="fixed top-0 left-0 right-0 h-[2px] z-[60] origin-left pointer-events-none"
       />
 
-      <nav
-        aria-label="Primary Navigation"
-        className={`transition-all duration-500 ${
-          isScrolled
-            ? 'py-3 px-4 sm:px-6'
-            : 'py-5 px-4 sm:px-8'
-        }`}
+      <motion.header
+        initial={false}
+        animate={{ y: hidden ? '-100%' : '0%' }}
+        transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
+        className="fixed top-0 left-0 right-0 z-50"
+        style={{
+          backgroundColor: elevated ? 'var(--bg)' : 'transparent',
+          borderBottom: elevated ? '1px solid var(--border)' : '1px solid transparent',
+          transition: 'background-color 0.3s ease, border-color 0.3s ease',
+        }}
       >
-        <div
-          className={`max-w-7xl mx-auto flex items-center justify-between transition-all duration-500 rounded-2xl ${
-            isScrolled
-              ? 'px-5 py-2.5 bg-[#08090B]/80 backdrop-blur-xl border border-white/[0.09] shadow-[0_18px_45px_rgba(0,0,0,0.65)]'
-              : 'px-2 py-1 bg-transparent border border-transparent'
-          }`}
+        <nav
+          aria-label="Primary Navigation"
+          className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-16 md:h-20 flex items-center justify-between gap-4"
         >
-          {/* Brand */}
+          {/* Left: Brand */}
           <a
-            href="#home"
-            onClick={() => handleLinkClick('home')}
-            className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8FF2E] rounded-xl"
+            href="#hero"
+            onClick={(e) => handleNavClick(e, '#hero', '')}
+            className="flex items-center gap-3 group shrink-0"
           >
-            <BrandMonogram className="w-9 h-9 transition-transform duration-300 group-hover:scale-105" />
-            <div className="flex flex-col leading-none">
-              <span className="font-display text-lg font-bold tracking-tight text-white">
-                {personalInfo.brandName}
-                <span className="text-[#C8FF2E]">.</span>
-              </span>
-              <span className="hidden sm:block font-mono text-[10px] tracking-[0.2em] uppercase text-[#A1A1AA]">
-                Software Eng.
-              </span>
-            </div>
+            <span
+              className="w-8 h-8 rounded-[var(--radius-sm)] flex items-center justify-center font-mono text-xs font-semibold tracking-tight transition-colors"
+              style={{
+                backgroundColor: 'var(--ink)',
+                color: 'var(--bg)',
+              }}
+            >
+              {personalInfo.initials}
+            </span>
+            <span className="font-medium text-sm tracking-tight hidden sm:inline">
+              {personalInfo.name}
+            </span>
           </a>
 
-          {/* Desktop Links */}
-          <div className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-white/[0.03] border border-white/[0.06] backdrop-blur-md">
+          {/* Center: Desktop Links */}
+          <div className="hidden lg:flex items-center gap-7">
             {navigationLinks.map((link) => {
-              const isActive = activeSection === link.id;
+              const isActive = activeId === link.id;
               return (
                 <a
                   key={link.id}
                   href={link.href}
-                  onClick={() => handleLinkClick(link.id)}
-                  className={`relative px-4 py-1.5 text-sm font-medium rounded-full transition-colors duration-300 ${
-                    isActive ? 'text-[#08090B]' : 'text-[#A1A1AA] hover:text-white'
-                  }`}
+                  onClick={(e) => handleNavClick(e, link.href, link.id)}
+                  className="relative py-1 text-sm font-medium transition-colors"
+                  style={{
+                    color: isActive ? 'var(--ink)' : 'var(--ink-muted)',
+                  }}
                 >
+                  <span className="link-sweep">{link.label}</span>
                   {isActive && (
                     <motion.span
-                      layoutId="navbar-active-pill"
-                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                      className="absolute inset-0 rounded-full bg-[#C8FF2E] shadow-[0_0_20px_rgba(200,255,46,0.28)]"
+                      layoutId="nav-active-dot"
+                      transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full"
+                      style={{ backgroundColor: 'var(--accent)' }}
                     />
                   )}
-                  <span className="relative z-10">{link.label}</span>
                 </a>
               );
             })}
           </div>
 
-          {/* Right CTA + Mobile Menu Button */}
-          <div className="flex items-center gap-3">
-            <div className="hidden md:block">
-              <MagneticWrapper strength={0.22}>
-                <a
-                  href="#contact"
-                  onClick={() => handleLinkClick('contact')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#171A20] border border-white/15 text-sm font-semibold text-white hover:border-[#C8FF2E]/60 hover:bg-[#C8FF2E] hover:text-[#08090B] transition-all duration-300 group"
-                >
-                  <span>Let&apos;s Connect</span>
-                  <ArrowUpRightIcon className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-              </MagneticWrapper>
-            </div>
-
-            {/* Mobile Hamburger */}
+          {/* Right: Theme Toggle + Mobile Trigger */}
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setIsOpen((prev) => !prev)}
-              aria-expanded={isOpen}
-              aria-controls="mobile-navigation-drawer"
-              aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="lg:hidden w-10 h-10 rounded-xl bg-[#171A20]/90 border border-white/10 flex flex-col items-center justify-center gap-1.5 text-white hover:border-[#C8FF2E]/50 transition-colors cursor-pointer"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+              className="h-9 px-3 rounded-[var(--radius-sm)] border flex items-center gap-2 font-mono text-xs uppercase tracking-wider cursor-pointer transition-colors"
+              style={{
+                borderColor: 'var(--border)',
+                color: 'var(--ink)',
+                backgroundColor: 'var(--surface)',
+              }}
             >
-              <motion.span
-                animate={isOpen ? { rotate: 45, y: 4 } : { rotate: 0, y: 0 }}
-                className="w-5 h-0.5 bg-white rounded-full block"
-              />
-              <motion.span
-                animate={isOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
-                className="w-5 h-0.5 bg-[#C8FF2E] rounded-full block"
-              />
-              <motion.span
-                animate={isOpen ? { rotate: -45, y: -4 } : { rotate: 0, y: 0 }}
-                className="w-5 h-0.5 bg-white rounded-full block"
-              />
+              {theme === 'light' ? (
+                <>
+                  <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Dark</span>
+                </>
+              ) : (
+                <>
+                  <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Light</span>
+                </>
+              )}
+            </button>
+
+            <a
+              href={personalInfo.resumeUrl}
+              download={personalInfo.resumeFileName}
+              className="hidden md:inline-flex items-center gap-1.5 h-9 px-4 rounded-[var(--radius-sm)] text-xs font-mono uppercase tracking-wider transition-colors"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-ink)',
+              }}
+            >
+              <span>Resume</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
+              className="lg:hidden h-9 w-9 rounded-[var(--radius-sm)] border flex items-center justify-center cursor-pointer"
+              style={{
+                borderColor: 'var(--border)',
+                color: 'var(--ink)',
+                backgroundColor: 'var(--surface)',
+              }}
+            >
+              <Menu className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
-        </div>
+        </nav>
+      </motion.header>
 
-        {/* Mobile Menu Drawer */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              id="mobile-navigation-drawer"
-              initial={{ opacity: 0, y: -14, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.98 }}
-              transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
-              className="lg:hidden mt-3 max-w-7xl mx-auto rounded-2xl bg-[#111318]/95 backdrop-blur-2xl border border-white/10 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.8)]"
-            >
-              <div className="flex flex-col gap-1.5">
-                {navigationLinks.map((link, idx) => {
-                  const isActive = activeSection === link.id;
-                  return (
-                    <motion.a
-                      key={link.id}
-                      href={link.href}
-                      onClick={() => handleLinkClick(link.id)}
-                      initial={{ opacity: 0, x: -12 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.28, delay: idx * 0.04 }}
-                      className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium transition-colors ${
-                        isActive
-                          ? 'bg-[#C8FF2E] text-[#08090B] font-semibold'
-                          : 'text-[#A1A1AA] hover:text-white hover:bg-white/[0.05]'
-                      }`}
-                    >
-                      <span>{link.label}</span>
-                      <span className="font-mono text-xs opacity-60">
-                        0{idx + 1}
-                      </span>
-                    </motion.a>
-                  );
-                })}
-              </div>
+      {/* Full-Screen Animated Mobile Menu */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: '-4%' }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: '-4%' }}
+            transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+            className="fixed inset-0 z-[80] flex flex-col justify-between p-6 sm:p-10 lg:hidden"
+            style={{
+              backgroundColor: 'var(--invert-bg)',
+              color: 'var(--invert-ink)',
+            }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation"
+          >
+            <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--invert-border)' }}>
+              <span className="font-mono text-xs uppercase tracking-[0.2em]">
+                {personalInfo.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation menu"
+                className="w-10 h-10 rounded-[var(--radius-sm)] border flex items-center justify-center cursor-pointer"
+                style={{ borderColor: 'var(--invert-border)' }}
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
 
-              <div className="mt-4 pt-4 border-t border-white/10">
-                <a
-                  href="#contact"
-                  onClick={() => handleLinkClick('contact')}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#C8FF2E] to-[#A3E635] text-[#08090B] font-semibold text-sm"
+            <div className="flex flex-col gap-3 my-auto">
+              {navigationLinks.map((link, idx) => (
+                <motion.a
+                  key={link.id}
+                  href={link.href}
+                  onClick={(e) => handleNavClick(e, link.href, link.id)}
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.32, delay: idx * 0.05 }}
+                  className="flex items-baseline justify-between py-2 border-b group"
+                  style={{ borderColor: 'var(--invert-border)' }}
                 >
-                  <span>Let&apos;s Connect</span>
-                  <ArrowUpRightIcon className="w-4 h-4" />
-                </a>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
-    </header>
+                  <span className="font-display text-4xl sm:text-5xl tracking-tight">
+                    {link.label}
+                  </span>
+                  <span className="font-mono text-xs opacity-60">0{idx + 1}</span>
+                </motion.a>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
+              <a
+                href={personalInfo.resumeUrl}
+                download={personalInfo.resumeFileName}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-sm)] font-mono text-xs uppercase tracking-wider"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
+              >
+                <span>Download Resume</span>
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+
+              <span className="font-mono text-xs opacity-70">
+                {personalInfo.email}
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 

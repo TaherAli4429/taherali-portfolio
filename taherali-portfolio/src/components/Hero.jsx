@@ -1,314 +1,347 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform, AnimatePresence, useReducedMotion } from 'framer-motion';
-import portraitImage from '../assets/taherali-portrait.jpg';
-import { heroContent, personalInfo } from '../data/portfolioData';
-import { CharacterReveal, MagneticWrapper } from './MotionPrimitives';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowDown, ArrowUpRight, Download, Smartphone, CheckCircle2 } from 'lucide-react';
+import portraitWebp from '../assets/taherali-portrait.webp';
+import { personalInfo } from '../data/portfolioData';
+import { scrollToSection } from '../hooks/useLenisScroll';
+import { MagneticButton, SplitLineReveal } from './MotionHelpers';
 import { EASE_EDITORIAL } from '../constants/motion';
-import { ArrowRightIcon, DownloadIcon, MapPinIcon } from './Icons';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const Hero = () => {
-  const heroRef = useRef(null);
+  const sectionRef = useRef(null);
+  const bgNameRef = useRef(null);
+  const portraitWrapRef = useRef(null);
+  const phoneMotifRef = useRef(null);
   const shouldReduce = useReducedMotion();
+
   const [roleIndex, setRoleIndex] = useState(0);
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
-
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-
-  const imageParallaxY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  const textParallaxY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
-  const glowOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.25]);
+  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     if (shouldReduce) return undefined;
     const interval = setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % personalInfo.designations.length);
-    }, 2800);
+      setRoleIndex((prev) => (prev + 1) % personalInfo.roles.length);
+    }, 2600);
     return () => clearInterval(interval);
   }, [shouldReduce]);
 
-  const handleImageMouseMove = (e) => {
+  useEffect(() => {
+    if (shouldReduce || !sectionRef.current) return undefined;
+    const ctx = gsap.context(() => {
+      if (bgNameRef.current) {
+        gsap.to(bgNameRef.current, {
+          yPercent: 22,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+
+      if (portraitWrapRef.current) {
+        gsap.to(portraitWrapRef.current, {
+          yPercent: 10,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+
+      if (phoneMotifRef.current) {
+        gsap.to(phoneMotifRef.current, {
+          yPercent: -14,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [shouldReduce]);
+
+  const handleMouseMove = (e) => {
     if (shouldReduce) return;
     if (window.matchMedia('(pointer: coarse)').matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
-    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      rotateX: -yPct * 7,
-      rotateY: xPct * 7,
-    });
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setMouseOffset({ x: nx * 12, y: ny * 12 });
   };
-
-  const resetTilt = () => setTilt({ rotateX: 0, rotateY: 0 });
 
   return (
     <section
-      id="home"
-      ref={heroRef}
-      className="relative min-h-screen w-full flex items-center pt-28 pb-20 md:pt-32 md:pb-24 px-5 sm:px-8 md:px-12 overflow-hidden bg-[#08090B] bg-architectural-grid"
+      id="hero"
+      ref={sectionRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setMouseOffset({ x: 0, y: 0 })}
+      className="relative min-h-screen w-full pt-24 pb-12 md:pt-28 md:pb-16 px-5 sm:px-8 lg:px-12 overflow-hidden flex flex-col justify-between"
+      style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}
     >
-      {/* Cinematic Gradient Lighting */}
-      <motion.div
-        style={{ opacity: glowOpacity }}
+      {/* Layered Oversized Editorial Name Behind & Around Portrait */}
+      <div
+        ref={bgNameRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none select-none absolute top-[18%] lg:top-[15%] inset-x-0 z-0 overflow-hidden px-4 sm:px-8 lg:px-12"
       >
-        <div
-          className="absolute -top-36 -left-32 w-[520px] h-[520px] rounded-full blur-[140px] opacity-30 animate-pulse-glow"
-          style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.45), transparent 70%)' }}
-        />
-        <div
-          className="absolute top-1/4 right-[-8%] w-[460px] h-[460px] rounded-full blur-[150px] opacity-25"
-          style={{ background: 'radial-gradient(circle, rgba(200,255,46,0.28), transparent 70%)' }}
-        />
-        <div
-          className="absolute bottom-0 inset-x-0 h-44 bg-gradient-to-t from-[#08090B] via-[#08090B]/80 to-transparent"
-        />
-      </motion.div>
-
-      {/* Floating Subtle Technical Nodes */}
-      <div aria-hidden="true" className="hidden lg:block pointer-events-none absolute inset-0 max-w-7xl mx-auto">
-        <motion.div
-          animate={shouldReduce ? undefined : { y: [-8, 8, -8] }}
-          transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-28 right-[38%] px-3 py-1.5 rounded-full bg-[#111318]/80 border border-white/[0.08] backdrop-blur-md text-[11px] font-mono text-[#A1A1AA]"
+        <p
+          className="font-display text-[19vw] lg:text-[13.5vw] leading-[0.82] tracking-[-0.04em] uppercase opacity-[0.06] whitespace-nowrap"
+          style={{ color: 'var(--ink)' }}
         >
-          <span className="text-[#C8FF2E]">●</span> flutter_sdk · mvvm
-        </motion.div>
-
-        <motion.div
-          animate={shouldReduce ? undefined : { y: [8, -8, 8] }}
-          transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute bottom-28 left-[42%] px-3 py-1.5 rounded-full bg-[#111318]/80 border border-white/[0.08] backdrop-blur-md text-[11px] font-mono text-[#A1A1AA]"
-        >
-          <span className="text-[#8B5CF6]">●</span> spring-boot / rest-api
-        </motion.div>
+          TAHERALI THARADARA
+        </p>
       </div>
 
-      {/* Main Container */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-        {/* Left Column: Editorial Introduction */}
-        <motion.div
-          style={shouldReduce ? undefined : { y: textParallaxY }}
-          className="lg:col-span-7 flex flex-col items-start text-left"
-        >
-          {/* Top Kicker + Location */}
+      {/* Main 12-Column Editorial Grid */}
+      <div className="relative z-10 max-w-[1440px] mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        {/* Columns 1-7: Typographic Hierarchy & CTAs */}
+        <div className="lg:col-span-7 flex flex-col items-start">
+          {/* Availability Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.15, ease: EASE_EDITORIAL }}
+            className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-[var(--radius-sm)] border mb-6 font-mono text-xs"
+            style={{
+              borderColor: 'var(--border)',
+              backgroundColor: 'var(--surface)',
+              color: 'var(--ink-muted)',
+            }}
+          >
+            <span
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: 'var(--accent)' }}
+            />
+            <span>{personalInfo.availability}</span>
+            <span className="opacity-40">·</span>
+            <span>{personalInfo.location}</span>
+          </motion.div>
+
+          {/* Giant Display Name */}
+          <h1 className="display-hero mb-5">
+            <SplitLineReveal text={personalInfo.firstName} delay={0.22} />
+            <br />
+            <span className="italic">
+              <SplitLineReveal text={personalInfo.lastName} delay={0.34} />
+            </span>
+          </h1>
+
+          {/* Rotating Role Line */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15, ease: EASE_EDITORIAL }}
-            className="flex flex-wrap items-center gap-3 mb-6"
+            transition={{ duration: 0.55, delay: 0.45, ease: EASE_EDITORIAL }}
+            className="flex flex-wrap items-center gap-3 mb-5"
           >
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#171A20] border border-white/10 text-xs font-mono uppercase tracking-[0.24em] text-[#C8FF2E]">
-              <span className="w-2 h-2 rounded-full bg-[#C8FF2E] shadow-[0_0_10px_#C8FF2E]" />
-              {heroContent.kicker}
+            <span className="font-mono text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--ink-subtle)' }}>
+              Role /
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08] text-xs font-mono text-[#A1A1AA]">
-              <MapPinIcon className="w-3.5 h-3.5 text-[#8B5CF6]" />
-              {personalInfo.location}
-            </span>
-          </motion.div>
-
-          {/* Main Name — Character-by-Character Reveal */}
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl xl:text-[4.25rem] font-bold tracking-[-0.03em] leading-[1.03] text-white mb-5">
-            <CharacterReveal text={heroContent.name} delay={0.2} stagger={0.024} />
-          </h1>
-
-          {/* Animated Professional Designation */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.45, ease: EASE_EDITORIAL }}
-            className="w-full mb-5"
-          >
-            <div className="flex flex-wrap items-center gap-3 mb-2.5">
-              <span className="text-lg sm:text-xl md:text-2xl font-display font-semibold text-white">
-                {heroContent.primaryTitle}
-              </span>
-              <span className="text-white/25">|</span>
-              <div className="inline-flex items-center h-8 overflow-hidden px-3 rounded-lg bg-[#171A20] border border-[#8B5CF6]/30">
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={personalInfo.designations[roleIndex]}
-                    initial={{ y: 14, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: -14, opacity: 0 }}
-                    transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
-                    className="text-xs sm:text-sm font-mono font-semibold bg-gradient-to-r from-[#C8FF2E] to-[#A78BFA] bg-clip-text text-transparent whitespace-nowrap"
-                  >
-                    {personalInfo.designations[roleIndex]}
-                  </motion.span>
-                </AnimatePresence>
-              </div>
+            <div className="h-7 overflow-hidden flex items-center">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={personalInfo.roles[roleIndex]}
+                  initial={{ y: 16, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -16, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
+                  className="font-mono text-sm sm:text-base font-semibold tracking-tight"
+                  style={{ color: 'var(--accent)' }}
+                >
+                  {personalInfo.roles[roleIndex]}
+                </motion.span>
+              </AnimatePresence>
+              <span
+                aria-hidden="true"
+                className="ml-1 inline-block w-[2px] h-4 animate-pulse"
+                style={{ backgroundColor: 'var(--accent)' }}
+              />
             </div>
-
-            <p className="text-sm sm:text-base font-mono text-[#A1A1AA] tracking-wide">
-              {heroContent.subDesignations}
-            </p>
           </motion.div>
 
-          {/* Value Statement */}
+          {/* Concise First-Person Summary */}
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.6, ease: EASE_EDITORIAL }}
-            className="text-base sm:text-lg md:text-xl text-[#A1A1AA] leading-relaxed max-w-2xl mb-8"
+            transition={{ duration: 0.6, delay: 0.55, ease: EASE_EDITORIAL }}
+            className="text-base sm:text-lg max-w-xl leading-relaxed mb-8"
+            style={{ color: 'var(--ink-muted)' }}
           >
-            {heroContent.statement}
+            {personalInfo.heroSummary}
           </motion.p>
 
-          {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.72, ease: EASE_EDITORIAL }}
-            className="flex flex-wrap items-center gap-3.5 w-full"
-          >
-            <MagneticWrapper>
-              <a
-                href={heroContent.ctaPrimary.href}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#C8FF2E] text-[#08090B] font-semibold text-sm sm:text-base shadow-[0_0_30px_rgba(200,255,46,0.22)] hover:shadow-[0_0_40px_rgba(200,255,46,0.38)] hover:bg-[#d5ff5c] transition-all duration-300 group"
-              >
-                <span>{heroContent.ctaPrimary.text}</span>
-                <ArrowRightIcon className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </a>
-            </MagneticWrapper>
-
-            <MagneticWrapper>
-              <a
-                href={heroContent.ctaResume.href}
-                download={personalInfo.resumeFileName}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#171A20] border border-white/15 text-white font-semibold text-sm sm:text-base hover:border-[#C8FF2E]/50 hover:bg-[#1E222A] transition-all duration-300"
-              >
-                <DownloadIcon className="w-4 h-4 text-[#C8FF2E]" />
-                <span>{heroContent.ctaResume.text}</span>
-              </a>
-            </MagneticWrapper>
-
-            <MagneticWrapper>
-              <a
-                href={heroContent.ctaConnect.href}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#8B5CF6]/15 border border-[#8B5CF6]/40 text-white font-semibold text-sm sm:text-base hover:bg-[#8B5CF6]/25 hover:border-[#8B5CF6]/70 transition-all duration-300"
-              >
-                <span>{heroContent.ctaConnect.text}</span>
-              </a>
-            </MagneticWrapper>
-          </motion.div>
-
-          {/* Compact Verified Metrics Strip */}
+          {/* Action Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.85, ease: EASE_EDITORIAL }}
-            className="mt-10 pt-7 border-t border-white/[0.08] grid grid-cols-3 gap-5 sm:gap-8 w-full max-w-xl"
+            transition={{ duration: 0.6, delay: 0.65, ease: EASE_EDITORIAL }}
+            className="flex flex-wrap items-center gap-3"
           >
-            {heroContent.floatingBadges.map((item) => (
-              <div key={item.label}>
-                <div className="font-display text-base sm:text-lg font-bold text-white">
-                  {item.label}
-                </div>
-                <div className="text-xs font-mono text-[#A1A1AA] mt-0.5">
-                  {item.sub}
-                </div>
-              </div>
-            ))}
+            <MagneticButton>
+              <a
+                href="#projects"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection('#projects');
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-sm)] text-sm font-medium transition-colors"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
+              >
+                <span>View Work</span>
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </MagneticButton>
+
+            <MagneticButton>
+              <a
+                href={personalInfo.resumeUrl}
+                download={personalInfo.resumeFileName}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[var(--radius-sm)] border text-sm font-medium transition-colors"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--ink)',
+                }}
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                <span>Download Resume</span>
+              </a>
+            </MagneticButton>
+
+            <MagneticButton>
+              <a
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection('#contact');
+                }}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-[var(--radius-sm)] text-sm font-medium link-sweep"
+                style={{ color: 'var(--ink)' }}
+              >
+                Contact
+              </a>
+            </MagneticButton>
           </motion.div>
-        </motion.div>
+        </div>
 
-        {/* Right Column: Real Portrait Editorial Showcase */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 24 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.85, delay: 0.35, ease: EASE_EDITORIAL }}
-          style={shouldReduce ? undefined : { y: imageParallaxY }}
-          className="lg:col-span-5 flex justify-center lg:justify-end"
-        >
+        {/* Columns 8-12: Masked Studio Portrait + Flutter Phone Motif */}
+        <div className="lg:col-span-5 relative flex justify-center lg:justify-end">
           <div
-            onMouseMove={handleImageMouseMove}
-            onMouseLeave={resetTilt}
-            className="relative w-full max-w-[360px] sm:max-w-[400px] lg:max-w-[430px] [perspective:1100px]"
+            ref={portraitWrapRef}
+            className="relative w-full max-w-[360px] sm:max-w-[410px]"
           >
-            {/* Ambient Rim Light Behind Portrait */}
-            <div
-              aria-hidden="true"
-              className="absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-[#8B5CF6]/30 via-[#C8FF2E]/20 to-transparent blur-2xl opacity-75 pointer-events-none"
-            />
-
-            {/* Tilted Architectural Portrait Card */}
+            {/* Clip-Path Reveal Portrait Container */}
             <motion.div
-              animate={{
-                rotateX: tilt.rotateX,
-                rotateY: tilt.rotateY,
+              initial={
+                shouldReduce
+                  ? { opacity: 1 }
+                  : { clipPath: 'inset(100% 0% 0% 0%)', opacity: 0.4 }
+              }
+              animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
+              transition={{ duration: 1.05, delay: 0.25, ease: EASE_EDITORIAL }}
+              className="relative overflow-hidden rounded-[var(--radius-lg)]"
+              style={{
+                transform: shouldReduce
+                  ? undefined
+                  : `translate3d(${mouseOffset.x * 0.55}px, ${mouseOffset.y * 0.55}px, 0)`,
+                transition: 'transform 0.25s ease-out',
               }}
-              transition={{ type: 'spring', stiffness: 180, damping: 20 }}
-              className="relative rounded-[1.75rem] p-2.5 bg-[#111318] border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.75)] overflow-hidden"
             >
-              {/* Viewfinder Corner Ticks */}
-              <span className="pointer-events-none absolute top-4 left-4 w-3 h-3 border-t-2 border-l-2 border-[#C8FF2E] z-20" />
-              <span className="pointer-events-none absolute top-4 right-4 w-3 h-3 border-t-2 border-r-2 border-[#C8FF2E] z-20" />
+              <motion.img
+                src={portraitWebp}
+                alt="Portrait of Taherali Tharadara"
+                initial={shouldReduce ? { scale: 1 } : { scale: 1.08 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 1.15, delay: 0.25, ease: EASE_EDITORIAL }}
+                className="w-full aspect-square object-cover object-top portrait-editorial-blend"
+              />
+            </motion.div>
 
-              {/* Real Uploaded Portrait */}
-              <div className="relative aspect-[4/4.3] w-full rounded-[1.25rem] overflow-hidden bg-[#171A20]">
-                <img
-                  src={portraitImage}
-                  alt="Taherali Tharadara — Software Engineer and Flutter Developer portrait"
-                  className="w-full h-full object-cover object-top"
-                  loading="eager"
-                />
+            {/* Small Phone-Mockup Motif Signaling Flutter / Mobile Craft */}
+            <motion.div
+              ref={phoneMotifRef}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.7, ease: EASE_EDITORIAL }}
+              style={{
+                backgroundColor: 'var(--invert-bg)',
+                color: 'var(--invert-ink)',
+                borderColor: 'var(--invert-border)',
+                transform: shouldReduce
+                  ? undefined
+                  : `translate3d(${-mouseOffset.x * 0.85}px, ${-mouseOffset.y * 0.85}px, 0)`,
+                transition: 'transform 0.25s ease-out',
+              }}
+              className="hidden sm:flex flex-col justify-between absolute -bottom-6 -left-6 w-[174px] rounded-[16px] border p-3.5 shadow-xl"
+              aria-hidden="true"
+            >
+              <div className="flex items-center justify-between border-b pb-2 mb-2.5" style={{ borderColor: 'var(--invert-border)' }}>
+                <div className="flex items-center gap-1.5">
+                  <Smartphone className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+                  <span className="font-mono text-[10px] uppercase tracking-wider">
+                    Flutter UI
+                  </span>
+                </div>
+                <span className="w-6 h-1 rounded-full bg-current opacity-30" />
+              </div>
 
-                {/* Subtle Edge & Bottom Gradient Blending Into Dark Surface */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#08090B] via-[#08090B]/15 to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/15"
-                />
-
-                {/* Bottom Architectural Identity Bar */}
-                <div className="absolute bottom-3.5 inset-x-3.5 z-20 px-4 py-3 rounded-xl bg-[#08090B]/85 backdrop-blur-xl border border-white/10 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-mono uppercase tracking-[0.18em] text-[#C8FF2E]">
-                      MCA @ REVA University
-                    </p>
-                    <p className="text-sm font-semibold text-white mt-0.5">
-                      Taherali Tharadara
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10">
-                    <span className="w-2 h-2 rounded-full bg-[#C8FF2E] animate-pulse" />
-                    <span className="text-[11px] font-mono text-white">2025–27</span>
-                  </div>
+              <div className="space-y-1.5 font-mono text-[10px]">
+                <div className="flex items-center justify-between">
+                  <span className="opacity-70">arch</span>
+                  <span style={{ color: 'var(--accent)' }}>MVVM</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="opacity-70">api</span>
+                  <span>REST / JSON</span>
+                </div>
+                <div className="flex items-center gap-1.5 pt-1 text-[10px] opacity-90">
+                  <CheckCircle2 className="w-3 h-3" style={{ color: 'var(--accent)' }} />
+                  <span>20 mos shipped</span>
                 </div>
               </div>
             </motion.div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Animated Scroll Indicator */}
-      <motion.a
-        href="#about"
-        aria-label="Scroll to About section"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.05, duration: 0.6 }}
-        className="hidden md:flex flex-col items-center gap-2 absolute bottom-7 left-1/2 -translate-x-1/2 z-20 group"
+      {/* Bottom Metadata Bar + Scroll Indicator */}
+      <div
+        className="relative z-10 max-w-[1440px] mx-auto w-full pt-8 mt-8 border-t flex items-center justify-between text-xs font-mono"
+        style={{ borderColor: 'var(--border)', color: 'var(--ink-muted)' }}
       >
-        <span className="font-mono text-[10px] tracking-[0.28em] uppercase text-[#A1A1AA] group-hover:text-white transition-colors">
-          Scroll
-        </span>
-        <div className="w-5 h-8 rounded-full border border-white/20 flex justify-center pt-1.5 group-hover:border-[#C8FF2E]/60 transition-colors">
+        <span>REVA UNIVERSITY · MCA (2025–2027)</span>
+
+        <button
+          type="button"
+          onClick={() => scrollToSection('#about')}
+          className="inline-flex items-center gap-2 uppercase tracking-[0.18em] hover:opacity-100 transition-opacity cursor-pointer"
+          style={{ color: 'var(--ink)' }}
+        >
+          <span>Scroll</span>
           <motion.span
-            animate={shouldReduce ? undefined : { y: [0, 10, 0], opacity: [1, 0.2, 1] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-1 h-2 rounded-full bg-[#C8FF2E]"
-          />
-        </div>
-      </motion.a>
+            animate={shouldReduce ? undefined : { y: [0, 4, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+          </motion.span>
+        </button>
+
+        <span className="hidden sm:inline">INSPIRE SOFTWARE CO. ALUM</span>
+      </div>
     </section>
   );
 };

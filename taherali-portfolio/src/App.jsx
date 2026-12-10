@@ -1,56 +1,57 @@
 import { useCallback, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { ThemeProvider } from './context/ThemeProvider';
+import { useLenisScroll } from './hooks/useLenisScroll';
 import Preloader from './components/Preloader';
-import CursorParticles from './components/CursorParticles';
+import CustomCursor from './components/CustomCursor';
 import Navbar from './components/Navbar';
 import SocialDock from './components/SocialDock';
 import Hero from './components/Hero';
 import About from './components/About';
 import TechnicalSkills from './components/TechnicalSkills';
-import EngineeringWorkflow from './components/EngineeringWorkflow';
-import Experience from './components/Experience';
 import Projects from './components/Projects';
+import Experience from './components/Experience';
 import Education from './components/Education';
 import Certifications from './components/Certifications';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 
-function App() {
+const PortfolioShell = () => {
   const [preloaderDone, setPreloaderDone] = useState(false);
-  const handlePreloaderComplete = useCallback(() => setPreloaderDone(true), []);
+  const handlePreloaderDone = useCallback(() => setPreloaderDone(true), []);
+
+  useLenisScroll();
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#08090B] text-white selection:bg-[#C8FF2E] selection:text-[#08090B]">
-        {/* Film Grain Texture Overlay */}
-        <div aria-hidden="true" className="fixed inset-0 z-[90] grain-overlay" />
+    <div className="min-h-screen">
+      <Preloader onComplete={handlePreloaderDone} />
+      <CustomCursor />
+      <Navbar />
+      <SocialDock />
 
-        {/* Preloader Curtain */}
-        <Preloader onComplete={handlePreloaderComplete} />
+      <main data-ready={preloaderDone ? 'true' : 'false'}>
+        <Hero />
+        <About />
+        <TechnicalSkills />
+        <Projects />
+        <Experience />
+        <Education />
+        <Certifications />
+        <Contact />
+      </main>
 
-        {/* Desktop Interactive Cursor Particles */}
-        <CursorParticles />
+      <Footer />
+    </div>
+  );
+};
 
-        {/* Fixed Navigation & Quick Dock */}
-        <Navbar />
-        <SocialDock />
-
-        {/* Main Content Landmarks */}
-        <main data-ready={preloaderDone ? 'true' : 'false'}>
-          <Hero />
-          <About />
-          <TechnicalSkills />
-          <EngineeringWorkflow />
-          <Experience />
-          <Projects />
-          <Education />
-          <Certifications />
-          <Contact />
-        </main>
-
-        <Footer />
-      </div>
-    </MotionConfig>
+function App() {
+  return (
+    <ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <PortfolioShell />
+      </MotionConfig>
+    </ThemeProvider>
   );
 }
 
