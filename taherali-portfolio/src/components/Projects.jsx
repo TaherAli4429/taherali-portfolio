@@ -222,7 +222,7 @@ const Projects = () => {
 
     mm.add('(min-width: 1024px)', () => {
       const track = trackRef.current;
-      const getOffset = () => -(track.scrollWidth - window.innerWidth + 96);
+      const getOffset = () => -(Math.max(0, track.scrollWidth - window.innerWidth));
 
       gsap.to(track, {
         x: getOffset,
@@ -230,7 +230,7 @@ const Projects = () => {
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
-          end: () => `+=${Math.max(960, track.scrollWidth - window.innerWidth + 180)}`,
+          end: () => `+=${Math.max(960, track.scrollWidth - window.innerWidth + 120)}`,
           pin: true,
           scrub: 0.75,
           invalidateOnRefresh: true,

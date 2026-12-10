@@ -98,9 +98,9 @@ const Education = () => {
     >
       {/* Subtle Parallax Grid Backdrop */}
       <Parallax
-        yPercent={10}
+        yPercent={8}
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-12 z-0 opacity-30"
+        className="pointer-events-none absolute -inset-24 z-0 opacity-30"
         style={{
           backgroundImage:
             'linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)',

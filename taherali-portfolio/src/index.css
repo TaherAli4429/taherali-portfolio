@@ -9,6 +9,7 @@
   --color-surface: #0C0F17;
   --color-paper: #F3F5F8;
   --color-primary: #1F5BFF;
+  --color-forest: #0D4A3A;
   --color-accent: #22D3EE;
   --color-spark: #FFB547;
 }
@@ -19,6 +20,7 @@
   --surface: #0C0F17;
   --paper: #F3F5F8;
   --primary: #1F5BFF;
+  --forest: #0D4A3A;
   --accent: #22D3EE;
   --spark: #FFB547;
   --radius-sm: 12px;

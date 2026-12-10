@@ -8,10 +8,11 @@ gsap.registerPlugin(ScrollTrigger);
 
 /**
  * SmoothScroll provider integrating Lenis (lerp 0.08, smoothWheel, syncTouch false)
- * directly with GSAP ScrollTrigger via gsap.ticker and exposing scroll velocity/progress.
+ * with GSAP ScrollTrigger via gsap.ticker, plus reference-counted scroll locks.
  */
 const SmoothScroll = ({ children }) => {
   const lenisRef = useRef(null);
+  const locksRef = useRef(new Set());
   const velocityRef = useRef(0);
   const progressRef = useRef(0);
   const listenersRef = useRef(new Set());
@@ -30,12 +31,17 @@ const SmoothScroll = ({ children }) => {
     });
 
     lenisRef.current = lenis;
+    if (locksRef.current.size > 0) {
+      lenis.stop();
+    }
 
     const onScroll = ({ velocity, progress, scroll }) => {
       velocityRef.current = velocity || 0;
       progressRef.current = progress || 0;
       ScrollTrigger.update();
-      listenersRef.current.forEach((cb) => cb({ velocity: velocity || 0, progress: progress || 0, scroll: scroll || 0 }));
+      listenersRef.current.forEach((cb) =>
+        cb({ velocity: velocity || 0, progress: progress || 0, scroll: scroll || 0 })
+      );
     };
 
     lenis.on('scroll', onScroll);
@@ -79,12 +85,16 @@ const SmoothScroll = ({ children }) => {
     }
   }, []);
 
-  const stop = useCallback(() => {
+  const stop = useCallback((lockKey = 'default') => {
+    locksRef.current.add(lockKey);
     lenisRef.current?.stop();
   }, []);
 
-  const start = useCallback(() => {
-    lenisRef.current?.start();
+  const start = useCallback((lockKey = 'default') => {
+    locksRef.current.delete(lockKey);
+    if (locksRef.current.size === 0) {
+      lenisRef.current?.start();
+    }
   }, []);
 
   const subscribe = useCallback((cb) => {

@@ -110,3 +110,4 @@ const SplitReveal = ({
 };
 
 export default SplitReveal;
+

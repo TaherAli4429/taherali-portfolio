@@ -14,10 +14,11 @@ const Certifications = () => {
 
   useEffect(() => {
     if (activeCert) {
-      stop();
+      stop('cert-lightbox');
     } else {
-      start();
+      start('cert-lightbox');
     }
+    return () => start('cert-lightbox');
   }, [activeCert, stop, start]);
 
   useEffect(() => {

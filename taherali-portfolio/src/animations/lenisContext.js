@@ -8,3 +8,4 @@ export const LenisContext = createContext({
   getProgress: () => 0,
   subscribe: () => () => {},
 });
+

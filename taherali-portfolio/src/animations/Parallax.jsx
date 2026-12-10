@@ -55,3 +55,4 @@ const Parallax = ({
 };
 
 export default Parallax;
+

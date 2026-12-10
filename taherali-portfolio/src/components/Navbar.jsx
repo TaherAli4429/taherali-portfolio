@@ -20,14 +20,24 @@ const Navbar = ({ ready = true }) => {
   const [toastOpen, setToastOpen] = useState(false);
   const [fallbackModal, setFallbackModal] = useState(false);
 
-  // Stop/start Lenis when mobile drawer or Hire Me modal is open
+  // Stop/start Lenis safely with named lock keys when menu or modal opens
   useEffect(() => {
-    if (mobileOpen || fallbackModal) {
-      stop();
+    if (mobileOpen) {
+      stop('nav-menu');
     } else {
-      start();
+      start('nav-menu');
     }
-  }, [mobileOpen, fallbackModal, stop, start]);
+    return () => start('nav-menu');
+  }, [mobileOpen, stop, start]);
+
+  useEffect(() => {
+    if (fallbackModal) {
+      stop('hire-modal');
+    } else {
+      start('hire-modal');
+    }
+    return () => start('hire-modal');
+  }, [fallbackModal, stop, start]);
 
   // Lenis-driven top progress bar + hide/show navbar by scroll direction
   useEffect(() => {
@@ -100,7 +110,7 @@ const Navbar = ({ ready = true }) => {
     e.preventDefault();
     setMobileOpen(false);
     if (id) setActiveId(id);
-    start();
+    start('nav-menu');
     scrollTo(href, { offset: 0, duration: 1.4 });
   };
 

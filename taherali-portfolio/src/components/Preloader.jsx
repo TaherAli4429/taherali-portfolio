@@ -11,12 +11,12 @@ const Preloader = ({ onComplete }) => {
 
   useEffect(() => {
     if (shouldReduce) {
-      start();
+      start('preloader');
       onComplete?.();
       return undefined;
     }
 
-    stop();
+    stop('preloader');
 
     const startTime = performance.now();
     const duration = 1650;
@@ -35,20 +35,20 @@ const Preloader = ({ onComplete }) => {
 
     const timer = setTimeout(() => {
       setOpen(false);
-      start();
+      start('preloader');
       onComplete?.();
     }, 2050);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       clearTimeout(timer);
-      start();
+      start('preloader');
     };
   }, [shouldReduce, stop, start, onComplete]);
 
   const handleSkip = () => {
     setOpen(false);
-    start();
+    start('preloader');
     onComplete?.();
   };
 

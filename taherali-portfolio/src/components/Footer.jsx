@@ -105,7 +105,7 @@ const Footer = () => {
           className="py-10 md:py-14 border-y border-white/10 overflow-hidden select-none text-center"
           aria-label={personalInfo.name}
         >
-          <h2 className="font-display text-[10vw] md:text-[9.5vw] leading-[0.9] font-extrabold tracking-tighter lowercase text-white whitespace-nowrap">
+          <h2 className="font-display text-[8.6vw] md:text-[9.2vw] leading-[0.9] font-extrabold tracking-tighter lowercase text-white whitespace-nowrap">
             {lowerName.split('').map((c, idx) => (
               <span key={`${c}-${idx}`} className="inline-block overflow-hidden align-bottom">
                 <span data-rise-char className="inline-block">

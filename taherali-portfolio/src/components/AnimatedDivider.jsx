@@ -67,3 +67,4 @@ const AnimatedDivider = ({
 };
 
 export default AnimatedDivider;
+

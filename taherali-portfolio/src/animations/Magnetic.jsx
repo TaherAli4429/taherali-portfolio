@@ -31,3 +31,4 @@ const Magnetic = ({ children, className = '', strength = 0.28 }) => {
 };
 
 export default Magnetic;
+
