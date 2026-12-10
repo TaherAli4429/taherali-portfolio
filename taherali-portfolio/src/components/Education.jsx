@@ -1,202 +1,117 @@
-import { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Check, GraduationCap, MapPin } from 'lucide-react';
-import { educationContent } from '../data/portfolioData';
-import SplitReveal from '../animations/SplitReveal';
-import Reveal from '../animations/Reveal';
-import Parallax from '../animations/Parallax';
-
-gsap.registerPlugin(ScrollTrigger);
-
-const RING_RADIUS = 18;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
-const EducationCard = ({ edu, index }) => {
-  const lineRef = useRef(null);
-  const ringRef = useRef(null);
-  const shouldReduce = useReducedMotion();
-
-  useEffect(() => {
-    const line = lineRef.current;
-    const ring = ringRef.current;
-    if (!line || !ring) return undefined;
-
-    const targetDashOffset = edu.isPursuing
-      ? RING_CIRCUMFERENCE * 0.42
-      : 0;
-
-    if (shouldReduce) {
-      gsap.set(line, { scaleX: 1 });
-      gsap.set(ring, { strokeDashoffset: targetDashOffset });
-      return undefined;
-    }
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        line,
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          duration: 0.85,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: line,
-            start: 'top 86%',
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        ring,
-        { strokeDashoffset: RING_CIRCUMFERENCE },
-        {
-          strokeDashoffset: targetDashOffset,
-          duration: 1.15,
-          delay: 0.15,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: ring,
-            start: 'top 88%',
-            once: true,
-          },
-        }
-      );
-    }, lineRef);
-
-    return () => ctx.revert();
-  }, [edu.isPursuing, shouldReduce]);
-
-  return (
-    <Reveal variant={index % 2 === 0 ? 'slide-left' : 'slide-right'} delay={index * 0.1}>
-      <motion.article
-        whileHover={shouldReduce ? undefined : { y: -4 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-        className="relative rounded-[20px] bg-[#0C0F17] border border-white/12 p-7 sm:p-9 overflow-hidden hover:border-[#22D3EE]/50 transition-colors"
-      >
-        {/* Animated Top Cyan Accent Line */}
-        <div
-          ref={lineRef}
-          aria-hidden="true"
-          className="absolute top-0 left-6 right-6 h-[2px] bg-[#22D3EE] origin-left"
-        />
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <span className="font-mono text-xs text-white/40 font-bold">
-                0{index + 1}
-              </span>
-              <span className="h-3 w-[1px] bg-white/15" />
-              <span className="font-mono text-xs font-semibold text-[#22D3EE]">
-                {edu.duration}
-              </span>
-            </div>
-
-            <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white mb-2">
-              {edu.degree}
-            </h3>
-            <p className="text-base font-medium text-white/85 flex items-center gap-2 mb-2">
-              <GraduationCap className="w-4 h-4 text-[#22D3EE] shrink-0" aria-hidden="true" />
-              <span>{edu.institution}</span>
-            </p>
-            <p className="font-mono text-xs text-white/55 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{edu.location}</span>
-            </p>
-          </div>
-
-          <div className="shrink-0 flex items-center gap-4 self-start sm:self-center">
-            {/* Animated Status Progress Ring */}
-            <div className="relative w-11 h-11 flex items-center justify-center shrink-0" aria-hidden="true">
-              <svg viewBox="0 0 44 44" className="w-full h-full -rotate-90">
-                <circle
-                  cx="22"
-                  cy="22"
-                  r={RING_RADIUS}
-                  fill="none"
-                  stroke="rgba(255,255,255,0.1)"
-                  strokeWidth="3"
-                />
-                <circle
-                  ref={ringRef}
-                  cx="22"
-                  cy="22"
-                  r={RING_RADIUS}
-                  fill="none"
-                  stroke={edu.isPursuing ? '#22D3EE' : '#34D399'}
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeDasharray={RING_CIRCUMFERENCE}
-                  strokeDashoffset={RING_CIRCUMFERENCE}
-                />
-              </svg>
-              {edu.isPursuing ? (
-                <span className="absolute w-2 h-2 rounded-full bg-[#22D3EE]" />
-              ) : (
-                <Check className="absolute w-4 h-4 text-[#34D399]" />
-              )}
-            </div>
-
-            {/* Pulsing "Pursuing" or Static "Completed" Badge */}
-            <span
-              className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-full border font-mono text-xs font-bold ${
-                edu.isPursuing
-                  ? 'bg-[#1F5BFF]/20 border-[#22D3EE]/55 text-[#22D3EE] shadow-[0_0_24px_rgba(34,211,238,0.14)]'
-                  : 'bg-white/[0.05] border-white/15 text-white/85'
-              }`}
-            >
-              {edu.isPursuing && (
-                <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-                  {!shouldReduce && (
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22D3EE] opacity-75" />
-                  )}
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#22D3EE]" />
-                </span>
-              )}
-              <span>{edu.status}</span>
-            </span>
-          </div>
-        </div>
-      </motion.article>
-    </Reveal>
-  );
-};
+import { useRef } from 'react';
+import { motion, useScroll, useReducedMotion } from 'framer-motion';
+import { GraduationCap, MapPin } from 'lucide-react';
+import { educationData } from '../data/portfolioData';
+import { LineReveal, TiltSpotlightCard } from '../animations/MotionPrimitives';
 
 const Education = () => {
+  const timelineRef = useRef(null);
+  const shouldReduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 80%', 'end 70%'],
+  });
+
   return (
     <section
       id="education"
-      className="relative bg-[#06080D] text-white py-24 md:py-32 px-5 sm:px-8 lg:px-12 overflow-hidden"
+      className="bg-[#0A0A0A] pt-24 pb-32 px-5 sm:px-8 md:px-12 lg:pl-24 w-full relative overflow-hidden bg-[linear-gradient(to_right,#80808005_1px,transparent_1px),linear-gradient(to_bottom,#80808005_1px,transparent_1px)] bg-[size:80px_80px]"
     >
-      {/* Subtle Parallax Grid Backdrop */}
-      <Parallax
-        yPercent={8}
+      {/* Subtle Teal Ambient Glow */}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-24 z-0 opacity-30"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)',
-          backgroundSize: '72px 72px',
-        }}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] h-[460px] bg-accent/8 rounded-full blur-[140px] pointer-events-none z-0"
       />
 
       <div className="max-w-5xl mx-auto relative z-10">
-        <div className="text-center mb-14">
-          <span className="inline-block font-mono text-xs uppercase tracking-[0.22em] text-[#22D3EE] mb-4">
-            {educationContent.badge}
-          </span>
-          <h2 className="type-section text-white">
-            <SplitReveal text={educationContent.heading} skewOnScroll />
-          </h2>
+        {/* Header */}
+        <div className="mb-14 md:mb-16 text-center">
+          <div className="inline-block border border-white/20 rounded-full px-5 py-1.5 text-xs font-mono uppercase tracking-widest text-accent-light font-bold mb-6 bg-white/5">
+            {educationData.badge}
+          </div>
+          <LineReveal>
+            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-4 uppercase">
+              {educationData.heading}
+            </h2>
+          </LineReveal>
+          <p className="text-white/65 text-base md:text-lg max-w-lg mx-auto font-medium">
+            {educationData.subtitle}
+          </p>
         </div>
 
-        <div className="space-y-6">
-          {educationContent.degrees.map((edu, idx) => (
-            <EducationCard key={edu.id} edu={edu} index={idx} />
-          ))}
+        {/* Scroll-Drawn Timeline */}
+        <div ref={timelineRef} className="relative pl-7 sm:pl-10">
+          <div
+            aria-hidden="true"
+            className="absolute left-2 sm:left-3 top-2 bottom-2 w-[2px] bg-white/15 rounded-full"
+          />
+          <motion.div
+            aria-hidden="true"
+            style={{
+              scaleY: shouldReduce ? 1 : scrollYProgress,
+              originY: 0,
+            }}
+            className="absolute left-2 sm:left-3 top-2 bottom-2 w-[2px] bg-accent rounded-full"
+          />
+
+          <div className="flex flex-col gap-7">
+            {educationData.list.map((edu, index) => (
+              <div key={edu.institution} className="relative">
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-[25px] sm:-left-[34px] top-8 w-4 h-4 rounded-full bg-[#0A0A0A] border-2 border-accent"
+                />
+
+                <TiltSpotlightCard
+                  delay={index * 0.1}
+                  className="bg-white/5 border border-white/12 rounded-3xl p-6 sm:p-8 hover:border-accent/45 transition-colors relative"
+                >
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div className="flex-1">
+                      <span className="text-accent-light text-xs font-mono font-bold tracking-widest uppercase block mb-2">
+                        {edu.duration}
+                      </span>
+                      <h3 className="text-white text-2xl md:text-3xl font-black mb-2 tracking-tight">
+                        {edu.degree}
+                      </h3>
+                      <p className="text-white/90 text-base sm:text-lg font-bold tracking-wide uppercase mb-3 inline-flex items-center gap-2">
+                        <GraduationCap className="w-5 h-5 text-accent shrink-0" aria-hidden="true" />
+                        <span>{edu.institution}</span>
+                      </p>
+                      <p className="text-white/60 text-sm font-medium flex items-center gap-1.5">
+                        <MapPin className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+                        <span>{edu.location}</span>
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 self-start md:self-center">
+                      <div
+                        className={`rounded-2xl py-3 px-5 text-center border ${
+                          edu.isPursuing
+                            ? 'bg-accent border-accent text-ink'
+                            : 'bg-white/5 border-white/15 text-white'
+                        }`}
+                      >
+                        <span
+                          className={`text-[10px] font-mono font-bold uppercase tracking-widest block mb-0.5 ${
+                            edu.isPursuing ? 'text-ink/80' : 'text-white/60'
+                          }`}
+                        >
+                          {educationData.statusLabel}
+                        </span>
+                        <span className="text-sm font-black tracking-wide inline-flex items-center gap-2">
+                          {edu.isPursuing && !shouldReduce && (
+                            <span className="w-2 h-2 rounded-full bg-ink animate-pulse" aria-hidden="true" />
+                          )}
+                          <span>{edu.status}</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </TiltSpotlightCard>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

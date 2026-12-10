@@ -1,68 +1,77 @@
-import { useCallback, useEffect, useState } from 'react';
-import { MotionConfig } from 'framer-motion';
-import SmoothScroll from './animations/SmoothScroll';
+import { useCallback, useState } from 'react';
+import { MotionConfig, useReducedMotion } from 'framer-motion';
+import { ReactLenis } from 'lenis/react';
+import { ScrollLockProvider } from './context/ScrollLockContext';
 import Preloader from './components/Preloader';
-import CustomCursor from './components/CustomCursor';
 import Navbar from './components/Navbar';
-import SocialDock from './components/SocialDock';
 import Hero from './components/Hero';
 import About from './components/About';
 import TechnicalSkills from './components/TechnicalSkills';
-import Process from './components/Process';
+import Services from './components/Services';
 import Projects from './components/Projects';
 import Experience from './components/Experience';
 import Education from './components/Education';
-import Certifications from './components/Certifications';
+import Certificates from './components/Certificates';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import { personalInfo } from './data/portfolioData';
+import CursorParticles from './components/CursorParticles';
+import SocialDock from './components/SocialDock';
+
+function PortfolioShell() {
+  const [heroReady, setHeroReady] = useState(false);
+  const handlePreloaderDone = useCallback(() => setHeroReady(true), []);
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] text-white">
+      <CursorParticles />
+      <SocialDock ready={heroReady} />
+      <Preloader onComplete={handlePreloaderDone} />
+      <Navbar />
+
+      <main>
+        <Hero ready={heroReady} />
+        <About />
+        <TechnicalSkills />
+        <Services />
+        <Projects />
+        <Experience />
+        <Education />
+        <Certificates />
+        <Contact />
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
 
 function App() {
-  const [heroReady, setHeroReady] = useState(false);
-  const handlePreloaderComplete = useCallback(() => setHeroReady(true), []);
+  const shouldReduce = useReducedMotion();
 
-  // Tab-hidden document title update (text only, no emoji)
-  useEffect(() => {
-    const onVisibility = () => {
-      document.title = document.hidden
-        ? personalInfo.tabAwayTitle
-        : personalInfo.tabActiveTitle;
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
-      document.title = personalInfo.tabActiveTitle;
-    };
-  }, []);
+  if (shouldReduce) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <ScrollLockProvider>
+          <PortfolioShell />
+        </ScrollLockProvider>
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
-      <SmoothScroll>
-        <div className="min-h-dvh bg-ink text-white">
-          <Preloader onComplete={handlePreloaderComplete} />
-          <CustomCursor />
-          <Navbar ready={heroReady} />
-          <SocialDock ready={heroReady} />
-
-          <main>
-            <Hero ready={heroReady} />
-            <div className="relative z-20">
-              <About />
-              <TechnicalSkills />
-              <Process />
-              <Projects />
-              <Experience />
-              <Education />
-              <Certifications />
-              <Contact />
-            </div>
-          </main>
-
-          <div className="relative z-20">
-            <Footer />
-          </div>
-        </div>
-      </SmoothScroll>
+      <ReactLenis
+        root
+        options={{
+          lerp: 0.08,
+          smoothWheel: true,
+          syncTouch: false,
+        }}
+      >
+        <ScrollLockProvider>
+          <PortfolioShell />
+        </ScrollLockProvider>
+      </ReactLenis>
     </MotionConfig>
   );
 }

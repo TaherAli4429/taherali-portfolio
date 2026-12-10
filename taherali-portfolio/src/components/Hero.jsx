@@ -1,266 +1,254 @@
 import { useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowDown, Download } from 'lucide-react';
-import cutoutPortrait from '../assets/taherali-cutout.webp';
-import { personalInfo } from '../data/portfolioData';
-import { useLenis } from '../animations/useLenis';
-import SplitReveal from '../animations/SplitReveal';
-import Magnetic from '../animations/Magnetic';
-import Parallax from '../animations/Parallax';
-import { EASE_EDITORIAL } from '../constants/motion';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { useLenis } from 'lenis/react';
+import { Download } from 'lucide-react';
+import taherCutout from '../assets/taher-cutout.webp';
+import { heroContent, personalInfo } from '../data/portfolioData';
+import { Magnetic, WordReveal } from '../animations/MotionPrimitives';
+import { useIsTouch } from '../animations/useIsTouch';
 
-const Hero = ({ ready }) => {
-  const { scrollTo } = useLenis();
-  const shouldReduce = useReducedMotion();
+const Hero = ({ ready = true }) => {
   const sectionRef = useRef(null);
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const videoRef = useRef(null);
+  const lenis = useLenis();
+  const isTouch = useIsTouch();
+  const shouldReduce = useReducedMotion();
 
-  const handleMouseMove = (e) => {
-    if (shouldReduce) return;
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    setMouse({
-      x: (e.clientX - rect.left) / rect.width - 0.5,
-      y: (e.clientY - rect.top) / rect.height - 0.5,
-    });
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isVideoReady, setIsVideoReady] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const photoY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
+  const photoScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
+
+  const hasVideo = Boolean(heroContent.videoSrc);
+
+  const toggleVideo = (e) => {
+    e.stopPropagation();
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
+    } else {
+      video.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const scrollToTarget = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (lenis) {
+      lenis.scrollTo(el, { offset: -72, duration: 1.1 });
+    } else {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleHireScroll = (e) => {
+    e.preventDefault();
+    scrollToTarget('contact');
+  };
+
+  const handleWorkScroll = (e) => {
+    e.preventDefault();
+    scrollToTarget('projects');
   };
 
   return (
     <section
       id="home"
       ref={sectionRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={() => setMouse({ x: 0, y: 0 })}
-      className="relative lg:sticky lg:top-0 z-10 w-full h-screen min-h-[680px] overflow-hidden hero-cobalt-surface text-white"
+      className="relative w-full min-h-[100svh] overflow-hidden bg-[#0A0A0A] flex flex-col justify-between"
+      style={{
+        background:
+          'radial-gradient(ellipse 85% 75% at 72% 42%, rgba(18,165,140,0.44) 0%, rgba(11,107,92,0.24) 45%, #0A0A0A 86%)',
+      }}
     >
-      {/* Film Grain & Vignette */}
-      <div aria-hidden="true" className="absolute inset-0 grain-overlay z-[1]" />
+      {/* Optional Auto-Detected Hero Video (hidden cleanly when heroContent.videoSrc is null) */}
+      {hasVideo && (
+        <video
+          ref={videoRef}
+          loop
+          playsInline
+          onLoadedData={() => setIsVideoReady(true)}
+          onCanPlay={() => setIsVideoReady(true)}
+          className={`absolute inset-0 w-full h-full object-cover z-0 transition-opacity duration-700 ${
+            isVideoReady ? 'opacity-35' : 'opacity-0'
+          }`}
+        >
+          <source src={heroContent.videoSrc} type="video/mp4" />
+          {heroContent.videoUnsupportedText}
+        </video>
+      )}
+
+      {/* Subtle Bottom Dark Vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[2]"
-        style={{
-          background:
-            'radial-gradient(ellipse 90% 85% at 65% 45%, transparent 28%, rgba(6,8,13,0.72) 100%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#06080D]/90 via-[#06080D]/45 to-transparent z-[4]"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#0A0A0A]/85 via-transparent to-transparent z-[4]"
       />
 
-      {/* Depth Layer 1: Floating Geometric Shapes */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] overflow-hidden">
-        <motion.div
-          animate={shouldReduce ? undefined : { y: [-8, 8, -8], rotate: [0, 8, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            transform: shouldReduce
-              ? undefined
-              : `translate3d(${mouse.x * -28}px, ${mouse.y * -22}px, 0)`,
-          }}
-          className="absolute top-[16%] right-[12%] md:right-[18%] w-56 h-56 md:w-80 md:h-80 rounded-full border border-[#22D3EE]/20"
-        />
-
-        <motion.div
-          animate={shouldReduce ? undefined : { y: [10, -10, 10], rotate: [12, 24, 12] }}
-          transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            transform: shouldReduce
-              ? undefined
-              : `translate3d(${mouse.x * 36}px, ${mouse.y * 28}px, 0)`,
-          }}
-          className="hidden sm:block absolute top-[22%] left-[48%] w-24 h-24 md:w-36 md:h-36 rounded-[20px] border border-white/15 bg-[#1F5BFF]/10"
-        />
-
-        <motion.svg
-          viewBox="0 0 120 120"
-          animate={shouldReduce ? undefined : { rotate: [0, 360] }}
-          transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
-          style={{
-            transform: shouldReduce
-              ? undefined
-              : `translate3d(${mouse.x * -16}px, ${mouse.y * 18}px, 0)`,
-          }}
-          className="hidden md:block absolute bottom-[26%] right-[8%] w-32 h-32 text-[#22D3EE]/25"
-        >
-          <circle
-            cx="60"
-            cy="60"
-            r="52"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeDasharray="6 10"
-          />
-        </motion.svg>
-      </div>
-
-      {/* Depth Layer 2: Cutout Portrait with Clip-Path Reveal + Slow Scale-Down + Scroll Fade */}
-      <Parallax
-        yPercent={8}
-        scale={0.92}
-        opacity={0.35}
-        start="top top"
-        end="bottom top"
-        className="pointer-events-none absolute bottom-0 right-1/2 translate-x-1/2 md:translate-x-0 md:right-[4%] lg:right-[8%] xl:right-[11%] h-[62vh] sm:h-[74vh] md:h-[86vh] w-auto max-w-[90vw] md:max-w-[52vw] lg:max-w-[45vw] z-[3] flex items-end justify-center"
-      >
-        <motion.div
-          initial={
-            shouldReduce
-              ? false
-              : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.09, opacity: 0.4 }
-          }
-          animate={
-            ready
-              ? { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, opacity: 1 }
-              : undefined
-          }
-          transition={{ duration: 1.1, delay: 0.14, ease: EASE_EDITORIAL }}
-          style={{
-            transform: shouldReduce
-              ? undefined
-              : `translate3d(${mouse.x * 18}px, ${mouse.y * 10}px, 0)`,
-            transition: 'transform 0.25s ease-out',
-          }}
-          className="h-full flex items-end justify-center"
-        >
-          <img
-            src={cutoutPortrait}
-            alt="Taherali Tharadara portrait"
-            className="h-full w-auto max-w-full object-contain object-bottom drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
-            loading="eager"
-          />
-        </motion.div>
-      </Parallax>
-
-      {/* Depth Layer 3: Foreground Content */}
-      <div
-        style={{
-          transform: shouldReduce
+      {/* Desktop Cutout Portrait Layer (Right/Center-Right on lg: >=1024px, Never Cropped) */}
+      <motion.div
+        style={
+          shouldReduce || isTouch
             ? undefined
-            : `translate3d(${mouse.x * 8}px, ${mouse.y * 6}px, 0)`,
-          transition: 'transform 0.25s ease-out',
-        }}
-        className="relative z-10 h-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:pl-24 lg:pr-12 pb-24 sm:pb-14 md:pb-16 flex flex-col justify-end"
+            : { y: photoY, scale: photoScale }
+        }
+        className="pointer-events-none hidden lg:flex absolute bottom-0 right-[4%] xl:right-[8%] h-[82svh] max-w-[46vw] z-[3] items-end justify-center"
       >
-        <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
-          {/* Bottom-Left Text Block */}
-          <div className="max-w-2xl">
-            <motion.p
+        <motion.img
+          src={taherCutout}
+          alt={personalInfo.portraitAlt}
+          loading="eager"
+          initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 24 }}
+          animate={ready ? { opacity: 1, y: 0 } : undefined}
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full w-auto object-contain object-bottom drop-shadow-[0_24px_60px_rgba(4,17,15,0.65)]"
+        />
+      </motion.div>
+
+      {/* Main Content Container */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 md:px-10 lg:pl-24 lg:pr-12 pt-20 pb-28 lg:pt-28 lg:pb-16 flex-1 flex flex-col justify-between lg:justify-end">
+        {/* Mobile & Tablet Portrait Block (<1024px — separated cleanly above text so face is NEVER covered or cropped) */}
+        <div className="lg:hidden w-full flex justify-center items-end pt-1 pb-3 shrink-0">
+          <div className="relative w-full max-w-[300px] md:max-w-[360px] h-[30svh] md:h-[38svh] min-h-[180px] max-h-[340px] flex items-end justify-center">
+            <img
+              src={taherCutout}
+              alt={personalInfo.portraitAlt}
+              loading="eager"
+              className="h-full w-auto max-w-full object-contain object-bottom drop-shadow-[0_18px_40px_rgba(4,17,15,0.65)]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#0A0A0A] to-transparent"
+            />
+          </div>
+        </div>
+
+        {/* Bottom Text + Actions + Optional Video Reel Toggle */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 w-full">
+          <div className="flex flex-col items-start text-left max-w-2xl w-full">
+            <motion.span
               initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 12 }}
               animate={ready ? { opacity: 1, y: 0 } : undefined}
-              transition={{ duration: 0.5, delay: 0.1, ease: EASE_EDITORIAL }}
-              className="font-mono text-xs uppercase tracking-[0.24em] text-[#22D3EE] mb-3"
+              transition={{ duration: 0.5, delay: 0.05 }}
+              className="font-mono text-xs uppercase tracking-[0.2em] text-accent-light mb-3"
             >
-              {personalInfo.role} · {personalInfo.location}
-            </motion.p>
+              {heroContent.titleHighlight}
+            </motion.span>
 
-            {/* Heavy 2-line H1 */}
-            <h1 className="type-hero text-white mb-4">
-              <SplitReveal
-                lines={["Hi, I'm", personalInfo.name]}
-                delay={0.14}
-                stagger={0.11}
+            <h1 className="text-white text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-4 tracking-tight leading-[1.1]">
+              <WordReveal
+                text={heroContent.greeting}
                 inView={false}
                 animateNow={ready}
+                delay={0.1}
               />
             </h1>
 
-            {/* Concise 1-line subtitle */}
             <motion.p
               initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 16 }}
               animate={ready ? { opacity: 1, y: 0 } : undefined}
-              transition={{ duration: 0.6, delay: 0.42, ease: EASE_EDITORIAL }}
-              className="text-sm sm:text-base md:text-lg text-white/80 max-w-xl leading-relaxed mb-7"
+              transition={{ duration: 0.55, delay: 0.35 }}
+              className="text-white/80 text-sm sm:text-base md:text-lg font-medium mb-7 max-w-xl leading-relaxed"
             >
-              {personalInfo.heroSubtitle}
+              {heroContent.subtitle}
             </motion.p>
 
-            {/* 3 Staggered Buttons */}
+            {/* CTA Buttons (all >= 44px height) */}
             <motion.div
               initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 18 }}
               animate={ready ? { opacity: 1, y: 0 } : undefined}
-              transition={{ duration: 0.6, delay: 0.56, ease: EASE_EDITORIAL }}
-              className="flex flex-wrap items-center gap-3"
+              transition={{ duration: 0.55, delay: 0.48 }}
+              className="flex flex-row flex-wrap items-center gap-3 w-full"
             >
               <Magnetic>
                 <a
-                  href="#projects"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollTo('#projects', { duration: 1.4 });
-                  }}
-                  className="px-6 py-3 rounded-full bg-white text-[#06080D] text-xs sm:text-sm font-bold hover:bg-[#22D3EE] transition-colors duration-300 shadow-lg"
+                  href={heroContent.ctaPrimary.href}
+                  onClick={handleWorkScroll}
+                  className="min-h-[44px] inline-flex items-center justify-center px-6 py-3 text-xs sm:text-sm rounded-full bg-white text-ink font-bold hover:bg-accent-light transition-all duration-300 shadow-md"
                 >
-                  View My Work
+                  {heroContent.ctaPrimary.text}
                 </a>
               </Magnetic>
 
               <Magnetic>
                 <a
                   href="#contact"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollTo('#contact', { duration: 1.4 });
-                  }}
-                  className="px-6 py-3 rounded-full bg-[#06080D]/55 border border-white text-white text-xs sm:text-sm font-bold hover:bg-white hover:text-[#06080D] transition-colors duration-300 backdrop-blur-md"
+                  onClick={handleHireScroll}
+                  className="min-h-[44px] inline-flex items-center justify-center px-6 py-3 text-xs sm:text-sm rounded-full bg-[#0A0A0A]/55 border border-white/80 text-white font-bold hover:bg-accent hover:text-ink hover:border-accent transition-all duration-300 backdrop-blur-md"
                 >
-                  Hire Me
+                  {heroContent.ctaSecondary.text}
                 </a>
               </Magnetic>
 
               <Magnetic>
                 <a
-                  href={personalInfo.resumeUrl}
+                  href={heroContent.ctaResume.href}
                   download={personalInfo.resumeFileName}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/45 text-white text-xs sm:text-sm font-bold hover:border-[#22D3EE] hover:text-[#22D3EE] transition-colors duration-300 backdrop-blur-md"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 text-xs sm:text-sm rounded-full bg-transparent border border-white/50 text-white font-bold hover:bg-white hover:text-ink transition-all duration-300 backdrop-blur-md"
                 >
-                  <Download className="w-4 h-4" aria-hidden="true" />
-                  <span>Download Resume</span>
+                  <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{heroContent.ctaResume.text}</span>
                 </a>
               </Magnetic>
             </motion.div>
           </div>
 
-          {/* Bottom-Right: Rotating-Text Circular Glass Button */}
-          <motion.button
-            type="button"
-            onClick={() => scrollTo('#about', { duration: 1.4 })}
-            initial={shouldReduce ? { opacity: 1 } : { opacity: 0, scale: 0.85 }}
-            animate={ready ? { opacity: 1, scale: 1 } : undefined}
-            transition={{ duration: 0.65, delay: 0.65, ease: EASE_EDITORIAL }}
-            aria-label="Scroll to About section"
-            className="hidden sm:flex relative w-28 h-28 md:w-32 md:h-32 rounded-full border border-white/25 bg-[#06080D]/40 backdrop-blur-md items-center justify-center group cursor-pointer hover:border-[#22D3EE] hover:bg-[#1F5BFF]/30 transition-all duration-300 shrink-0"
-          >
-            <svg
-              viewBox="0 0 120 120"
-              className="absolute inset-0 w-full h-full spin-slow pointer-events-none"
-              aria-hidden="true"
+          {/* Play Reel appears ONLY if a heroVideoSrc is configured */}
+          {hasVideo && (
+            <button
+              type="button"
+              onClick={toggleVideo}
+              className="flex flex-row md:flex-col items-center gap-2 cursor-pointer group z-20"
             >
-              <defs>
-                <path
-                  id="hero-story-ring"
-                  d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
-                />
-              </defs>
-              <text
-                fill="rgba(255,255,255,0.88)"
-                fontSize="9.2"
-                fontFamily="JetBrains Mono, monospace"
-                fontWeight="600"
-                letterSpacing="2.4"
-              >
-                <textPath href="#hero-story-ring" textLength="262" lengthAdjust="spacing">
-                  MY STORY • SCROLL DOWN •
-                </textPath>
-              </text>
-            </svg>
-
-            <span className="w-10 h-10 rounded-full bg-white/10 border border-white/25 flex items-center justify-center group-hover:translate-y-1 transition-transform">
-              <ArrowDown className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
-            </span>
-          </motion.button>
+              <div className="w-12 h-12 md:w-20 md:h-20 rounded-full border border-white/30 bg-black/25 backdrop-blur-md flex justify-center items-center group-hover:bg-accent transition-all duration-300">
+                {!isPlaying ? (
+                  <svg className="w-5 h-5 md:w-7 md:h-7 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                ) : (
+                  <svg className="w-5 h-5 md:w-7 md:h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                  </svg>
+                )}
+              </div>
+              <span className="text-white text-xs font-bold tracking-widest uppercase opacity-80">
+                {!isPlaying ? heroContent.playLabel : heroContent.pauseLabel}
+              </span>
+            </button>
+          )}
         </div>
+      </div>
+
+      {/* Scroll Down Chevron Cue */}
+      <div className="hidden md:flex absolute bottom-5 left-1/2 -translate-x-1/2 z-20">
+        <button
+          type="button"
+          onClick={() => scrollToTarget('about')}
+          aria-label={heroContent.scrollAriaLabel}
+          className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-white/80 hover:text-accent-light animate-bounce cursor-pointer"
+        >
+          <svg
+            className="w-6 h-6"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2.5"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          </svg>
+        </button>
       </div>
     </section>
   );

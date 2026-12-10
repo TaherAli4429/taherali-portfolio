@@ -1,6 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0A0908" />
-  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#FF5A1F" stroke-width="2.5" />
-  <path d="M16 20H39V25.5H30.5V45H24.5V25.5H16V20Z" fill="#F4EEE4" />
-  <circle cx="44.5" cy="41.5" r="4" fill="#FFC857" />
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#12A58C"/>
+      <stop offset="100%" stop-color="#0B6B5C"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="12" fill="url(#tg)"/>
+  <text x="24" y="34" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="28" fill="#04110F">T</text>
 </svg>

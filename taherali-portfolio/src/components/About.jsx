@@ -1,232 +1,207 @@
-import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import portraitWebp from '../assets/taherali-portrait.webp';
+import taherCutout from '../assets/taher-cutout.webp';
 import { aboutContent, personalInfo } from '../data/portfolioData';
-import SplitReveal from '../animations/SplitReveal';
-import Counter from '../animations/Counter';
-import AnimatedDivider from './AnimatedDivider';
-import { TechBadgeIcon } from './BrandIcons';
+import { LineReveal } from '../animations/MotionPrimitives';
+import { useIsTouch } from '../animations/useIsTouch';
 
-gsap.registerPlugin(ScrollTrigger);
+// High-craft inline brand SVGs (Flutter, Dart, Java, Python, Spring Boot)
+const TechLogo = ({ name }) => {
+  if (name === 'Flutter') {
+    return (
+      <svg className="w-14 h-14 md:w-16 md:h-16" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+        <rect width="128" height="128" rx="24" fill="#04110F" />
+        <path d="M71 20L27 64l13.6 13.6L98 20H71z" fill="#7EE7D3" />
+        <path d="M71 60.5L47.5 84l13.6 13.6L98 60.5H71z" fill="#12A58C" />
+        <path d="M61.1 97.6l10 10H98L74.7 84 61.1 97.6z" fill="#0B6B5C" />
+      </svg>
+    );
+  }
+  if (name === 'Dart') {
+    return (
+      <svg className="w-14 h-14 md:w-16 md:h-16" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+        <rect width="128" height="128" rx="24" fill="#04110F" />
+        <path d="M40 38l30-14 34 34v30L74 104 40 70V38z" fill="#12A58C" />
+        <path d="M40 38l48 16 16 34H60L40 68V38z" fill="#7EE7D3" fillOpacity="0.85" />
+      </svg>
+    );
+  }
+  if (name === 'Java') {
+    return (
+      <svg className="w-14 h-14 md:w-16 md:h-16" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+        <rect width="128" height="128" rx="24" fill="#04110F" />
+        <g stroke="#7EE7D3" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M50 32 Q 55 22, 50 14" />
+          <path d="M64 34 Q 69 20, 64 14" />
+          <path d="M78 32 Q 83 22, 78 14" />
+          <path d="M36 46 H90 L82 92 C82 102, 44 102, 44 92 Z" fill="#12A58C" fillOpacity="0.25" />
+          <path d="M90 54 C102 54, 102 74, 87 78" />
+          <path d="M32 108 H96" />
+        </g>
+      </svg>
+    );
+  }
+  if (name === 'Python') {
+    return (
+      <svg className="w-14 h-14 md:w-16 md:h-16" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+        <rect width="128" height="128" rx="24" fill="#04110F" />
+        <path
+          d="M63.5 22c-16 0-15 7-15 7v10h15.5v4H42s-10.5-1.2-10.5 14.5 9.2 15 9.2 15h5.5V63.5s-.3-9.2 9-9.2h15.2s8.5.1 8.5-8.2V30.5S80.2 22 63.5 22z"
+          fill="#7EE7D3"
+        />
+        <path
+          d="M64.5 106c16 0 15-7 15-7V89H64v-4h22s10.5 1.2 10.5-14.5-9.2-15-9.2-15h-5.5V64.5s.3 9.2-9 9.2H57.6s-8.5-.1-8.5 8.2v15.6S47.8 106 64.5 106z"
+          fill="#12A58C"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg className="w-14 h-14 md:w-16 md:h-16" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+      <rect width="128" height="128" rx="24" fill="#04110F" />
+      <polygon points="64,20 102,42 102,86 64,108 26,86 26,42" stroke="#7EE7D3" strokeWidth="6" fill="#12A58C" fillOpacity="0.22" />
+      <path d="M64 40v36M48 62l16-22 16 22" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+};
 
 const About = () => {
-  const sectionRef = useRef(null);
-  const paragraphRef = useRef(null);
+  const isTouch = useIsTouch();
   const shouldReduce = useReducedMotion();
-  const [cursorOffset, setCursorOffset] = useState({ x: 0, y: 0 });
-
-  // Word-by-word scroll scrub reveal (opacity 0.15 -> 1)
-  useEffect(() => {
-    const p = paragraphRef.current;
-    if (!p || shouldReduce) return undefined;
-
-    const words = p.querySelectorAll('[data-scrub-word]');
-    if (!words.length) return undefined;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        words,
-        { opacity: 0.15 },
-        {
-          opacity: 1,
-          stagger: 0.04,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: p,
-            start: 'top 82%',
-            end: 'bottom 58%',
-            scrub: 0.5,
-          },
-        }
-      );
-    }, paragraphRef);
-
-    return () => ctx.revert();
-  }, [shouldReduce]);
-
-  const handleMouseMove = (e) => {
-    if (shouldReduce) return;
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    setCursorOffset({
-      x: (e.clientX - rect.left) / rect.width - 0.5,
-      y: (e.clientY - rect.top) / rect.height - 0.5,
-    });
-  };
-
-  const words = aboutContent.scrubParagraph.split(' ');
 
   return (
     <section
       id="about"
-      ref={sectionRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={() => setCursorOffset({ x: 0, y: 0 })}
-      className="relative bg-[#1F5BFF] text-white pt-24 pb-36 md:pt-28 md:pb-44 px-5 sm:px-8 lg:px-12 overflow-hidden z-20"
+      className="bg-accent pt-20 pb-36 md:pt-24 md:pb-44 px-5 sm:px-8 md:px-12 lg:pl-24 w-full relative overflow-hidden"
     >
-      <div className="max-w-[1440px] mx-auto relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Left Side: Spring-Swaying Draggable ID/Lanyard Card + Cursor-Reactive Tech Chips */}
-          <div className="lg:col-span-5 flex justify-center relative py-8">
-            {/* Floating Cursor-Reactive Tech Chips */}
-            {aboutContent.floatingTech.map((tech, idx) => {
-              const positions = [
-                'top-4 left-2 sm:left-6',
-                'top-10 right-2 sm:right-6',
-                'top-1/2 -left-2 sm:left-0',
-                'top-1/2 -right-2 sm:right-0',
-                'bottom-8 left-4 sm:left-8',
-                'bottom-4 right-4 sm:right-8',
-              ];
-              const depth = (idx % 3 === 0 ? 1 : -1) * (14 + idx * 3);
-              return (
-                <div
-                  key={tech}
-                  style={{
-                    transform: shouldReduce
-                      ? undefined
-                      : `translate3d(${cursorOffset.x * depth}px, ${cursorOffset.y * depth}px, 0)`,
-                    transition: 'transform 0.25s ease-out',
-                  }}
-                  className={`hidden sm:block absolute ${positions[idx]} z-30 pointer-events-none`}
-                >
-                  <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#06080D] border border-[#22D3EE]/35 font-mono text-[11px] font-semibold text-white shadow-lg">
-                    <TechBadgeIcon name={tech} className="w-3.5 h-3.5 text-[#22D3EE]" />
-                    <span>{tech}</span>
-                  </span>
-                </div>
-              );
-            })}
+      <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-14 lg:gap-16 items-start">
+        {/* Left Side: Drop-bounce -> Gentle Pendulum ID Card (Draggable on Desktop Only) */}
+        <div className="flex flex-col items-center w-full md:w-[320px] shrink-0 mt-10 md:mt-0">
+          <motion.div
+            initial={shouldReduce ? false : { y: -110, opacity: 0, rotate: -6 }}
+            whileInView={{ y: 0, opacity: 1, rotate: -2 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ type: 'spring', stiffness: 120, damping: 12 }}
+            className="relative flex justify-center w-full"
+          >
+            {/* Lanyard Strap */}
+            <div
+              aria-hidden="true"
+              className="absolute -top-28 left-1/2 w-3 h-36 bg-ink -translate-x-1/2 shadow-inner z-0"
+            />
+            {/* Lanyard Clip */}
+            <div
+              aria-hidden="true"
+              className="absolute -top-4 left-1/2 w-6 h-10 bg-white/80 rounded border border-ink/20 -translate-x-1/2 z-10 shadow-md"
+            />
 
-            {/* Draggable Spring-Back Lanyard ID Card */}
+            {/* Hanging ID Badge with Gentle Pendulum + Desktop Drag */}
             <motion.div
-              initial={shouldReduce ? false : { y: -70, rotate: -6, opacity: 0 }}
-              whileInView={{ y: 0, rotate: -2, opacity: 1 }}
-              whileHover={shouldReduce ? undefined : { rotate: 1.5, y: -4 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ type: 'spring', stiffness: 120, damping: 12 }}
-              drag={!shouldReduce}
+              animate={
+                shouldReduce
+                  ? undefined
+                  : { rotate: [-2.2, 1.8, -2.2] }
+              }
+              transition={{
+                duration: 5.2,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+              drag={!isTouch && !shouldReduce}
               dragConstraints={{ top: 0, right: 0, bottom: 0, left: 0 }}
-              dragElastic={0.42}
-              dragTransition={{ bounceStiffness: 260, bounceDamping: 14 }}
-              whileDrag={{ scale: 1.03, rotate: 0, cursor: 'grabbing' }}
-              className="relative w-full max-w-[290px] pt-6 cursor-grab select-none"
+              dragElastic={0.35}
+              whileDrag={{ scale: 1.03, cursor: 'grabbing' }}
+              style={{ transformOrigin: '50% -20px' }}
+              className={`bg-ink w-full max-w-[275px] rounded-2xl p-3 shadow-[0_20px_45px_rgba(4,17,15,0.45)] relative z-20 ${
+                !isTouch && !shouldReduce ? 'cursor-grab' : ''
+              }`}
             >
-              {/* Lanyard Strap & Clasp */}
+              {/* Cutout Slot */}
               <div
                 aria-hidden="true"
-                className="absolute -top-28 left-1/2 -translate-x-1/2 w-3.5 h-36 bg-[#06080D] shadow-inner z-0"
+                className="w-10 h-2.5 bg-accent/80 rounded-full mx-auto mb-2.5"
               />
-              <div
-                aria-hidden="true"
-                className="absolute top-2 left-1/2 -translate-x-1/2 w-7 h-7 rounded-[6px] bg-slate-200 border border-slate-400 shadow-md z-20 flex items-center justify-center"
-              >
-                <span className="w-2.5 h-1 rounded-full bg-slate-700" />
+
+              {/* Portrait Cutout Container */}
+              <div className="w-full aspect-[3/3.4] overflow-hidden rounded-xl bg-gradient-to-b from-accent-dark to-ink flex items-end justify-center pt-3">
+                <img
+                  src={taherCutout}
+                  alt={personalInfo.portraitAlt}
+                  loading="lazy"
+                  className="w-full h-full object-contain object-bottom pointer-events-none"
+                />
               </div>
 
-              <div className="relative z-10 rounded-[20px] bg-[#06080D] p-3.5 border border-white/15 shadow-[0_28px_60px_rgba(6,8,13,0.45)]">
-                <div className="mx-auto w-14 h-2 rounded-full bg-white/15 mb-3" />
-
-                <div className="rounded-[12px] overflow-hidden bg-[#0C0F17] aspect-[3/3.35]">
-                  <img
-                    src={portraitWebp}
-                    alt={personalInfo.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover object-top pointer-events-none"
-                  />
-                </div>
-
-                <div className="pt-3.5 px-1 flex items-center justify-between">
-                  <div>
-                    <p className="font-display font-bold text-base text-white">
-                      {personalInfo.name}
-                    </p>
-                    <p className="font-mono text-[11px] text-[#22D3EE]">
-                      Drag to sway
-                    </p>
-                  </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FFB547] text-[#06080D] font-mono text-[10px] font-bold">
-                    MCA
-                  </span>
-                </div>
+              <div className="pt-3 px-1 flex items-center justify-between text-xs font-mono">
+                <span className="text-white font-bold">{personalInfo.firstName}</span>
+                <span className="text-accent-light">{aboutContent.badgeRoleTag}</span>
               </div>
             </motion.div>
+          </motion.div>
+        </div>
+
+        {/* Right Side: Bio Content (Ink text on Teal solid background per spec) */}
+        <div className="flex-1 mt-4 md:mt-0 relative z-20">
+          <LineReveal>
+            <h2 className="text-4xl md:text-5xl font-black text-ink mb-5 tracking-tight">
+              {aboutContent.heading}
+            </h2>
+          </LineReveal>
+
+          <motion.p
+            initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.6 }}
+            className="text-base sm:text-lg font-bold mb-8 leading-relaxed max-w-3xl text-ink"
+          >
+            {aboutContent.bio}
+          </motion.p>
+
+          {/* Interests Strip */}
+          <div className="mb-10">
+            <span className="font-mono text-xs font-bold uppercase tracking-widest text-ink/80 block mb-3">
+              {aboutContent.interestsLabel}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {aboutContent.interests.map((item) => (
+                <span
+                  key={item}
+                  className="px-3.5 py-1.5 rounded-full bg-ink text-white font-mono text-xs font-semibold"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
           </div>
 
-          {/* Right Side: Scrubbed Word-by-Word Paragraph, Spark Underline, & Real Counters */}
-          <div className="lg:col-span-7 flex flex-col gap-7">
-            <div>
-              <span className="inline-block px-3.5 py-1.5 rounded-full bg-[#06080D] font-mono text-xs uppercase tracking-[0.22em] text-[#22D3EE] mb-4">
-                {aboutContent.heading}
-              </span>
-              <h2 className="type-section text-white">
-                <SplitReveal
-                  text="Mobile UI craft with backend depth."
-                  skewOnScroll
-                />
-              </h2>
-            </div>
-
-            {/* Warm Spark Single Accent Underline */}
-            <div className="w-fit">
-              <span className="font-mono text-xs sm:text-sm text-white/95 font-semibold pb-1 border-b-2 border-[#FFB547]">
-                Flutter · Dart · Java · Spring Boot · MySQL
-              </span>
-            </div>
-
-            {/* Word-by-word scroll scrub paragraph */}
-            <p
-              ref={paragraphRef}
-              className="text-lg sm:text-xl md:text-2xl font-medium leading-[1.6] text-white"
-            >
-              {words.map((word, idx) => (
-                <span key={`${word}-${idx}`} data-scrub-word className="inline-block mr-[0.28em]">
-                  {word}
+          {/* Tech Icons Row (Flutter, Dart, Java, Python, Spring Boot) */}
+          <div className="flex flex-wrap items-center gap-5 sm:gap-7">
+            {aboutContent.stackIcons.map((name, idx) => (
+              <motion.div
+                key={name}
+                initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 14, scale: 0.92 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: idx * 0.08 }}
+                whileHover={isTouch || shouldReduce ? undefined : { y: -4, scale: 1.06 }}
+                className="flex flex-col items-center gap-2"
+              >
+                <TechLogo name={name} />
+                <span className="text-xs font-bold text-ink uppercase tracking-wider font-mono">
+                  {name}
                 </span>
-              ))}
-            </p>
-
-            {/* Real Resume Counters */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-              {aboutContent.counters.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-[20px] bg-[#06080D]/35 border border-white/15 p-5"
-                >
-                  <Counter
-                    target={item.target}
-                    decimals={item.decimals}
-                    suffix={item.suffix}
-                    className="font-display text-3xl sm:text-4xl font-extrabold text-white block"
-                  />
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/80 mt-1 block">
-                    {item.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Interests */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs uppercase tracking-wider text-white/80 mr-1">
-                Interests:
-              </span>
-              {aboutContent.interests.map((interest) => (
-                <span
-                  key={interest}
-                  className="px-3 py-1 rounded-full bg-[#06080D]/30 border border-white/20 font-mono text-xs text-white"
-                >
-                  {interest}
-                </span>
-              ))}
-            </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </div>
 
-      <AnimatedDivider fillColor="#06080D" position="bottom" variant="wave" />
+      {/* Torn-paper divider into dark #0A0A0A Skills section */}
+      <div className="absolute bottom-0 left-0 w-full pointer-events-none z-30 translate-y-1">
+        <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="w-full h-12 md:h-20 fill-[#0A0A0A]" aria-hidden="true">
+          <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,119.62,189.5,99.8,242.79,81.82,282.88,63.6,321.39,56.44Z" />
+        </svg>
+      </div>
     </section>
   );
 };

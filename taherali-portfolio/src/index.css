@@ -1,259 +1,94 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: 'Sora', 'Inter', system-ui, sans-serif;
+  --color-accent: #12A58C;
+  --color-accent-dark: #0B6B5C;
+  --color-accent-light: #7EE7D3;
+  --color-ink: #04110F;
+  --color-bg-dark: #0A0A0A;
+
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Obsidian Ember Design System — locked variables */
-  --ink: #0A0908;
-  --ink-2: #12100E;
-  --surface: #1A1714;
-  --line: rgba(255, 255, 255, 0.09);
-  --ember: #FF5A1F;
-  --ember-deep: #E2430C;
-  --ember-soft: #FF8A5B;
-  --sand: #F4EEE4;
-  --sand-2: #E9E0D0;
-  --sand-ink: #1B1511;
-  --gold: #FFC857;
-  --muted-dark: rgba(255, 255, 255, 0.64);
-  --muted-light: rgba(27, 21, 17, 0.64);
+  --animate-float: float 6s ease-in-out infinite;
 
-  /* Tailwind v4 Color Utilities mapped 1:1 */
-  --color-ink: #0A0908;
-  --color-ink-2: #12100E;
-  --color-surface: #1A1714;
-  --color-ember: #FF5A1F;
-  --color-ember-deep: #E2430C;
-  --color-ember-soft: #FF8A5B;
-  --color-sand: #F4EEE4;
-  --color-sand-2: #E9E0D0;
-  --color-sand-ink: #1B1511;
-  --color-gold: #FFC857;
-
-  /* Motion Curves */
-  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-transition: cubic-bezier(0.65, 0, 0.35, 1);
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-16px);
+    }
+  }
 }
 
 html {
-  background-color: var(--ink);
+  background-color: var(--color-bg-dark);
   color: #FFFFFF;
-  scroll-padding-top: 84px;
   overflow-x: clip;
+  scroll-padding-top: 84px;
 }
 
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--ink);
+  background-color: var(--color-bg-dark);
   color: #FFFFFF;
   font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Selection: Ember on Ink */
 ::selection {
-  background-color: var(--ember);
-  color: var(--ink);
+  background-color: var(--color-accent);
+  color: var(--color-ink);
 }
 
-h1,
-h2,
-h3,
-h4,
-.font-display {
-  font-family: var(--font-display);
-  text-wrap: balance;
-}
+@layer utilities {
+  .safe-pb {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
 
-.font-mono {
-  font-family: var(--font-mono);
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Fluid Typographic Hierarchy (mobile H1 min 38px, section min 32px) */
-.type-hero {
-  font-family: var(--font-display);
-  font-size: clamp(2.375rem, 6vw, 4.75rem);
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
-.type-section {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4.5vw, 3.5rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
-.type-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-}
-
-/* Safe-area spacing helpers for notch / dynamic island / home bar */
-.safe-top {
-  padding-top: max(12px, env(safe-area-inset-top));
-}
-
-.safe-bottom {
-  padding-bottom: max(16px, env(safe-area-inset-bottom));
-}
-
-/* Editorial Container & Vertical Section Rhythm */
-.section-shell {
-  padding-block: clamp(72px, 12vw, 160px);
-}
-
-.container-editorial {
-  width: 100%;
-  max-width: 1280px;
-  margin-inline: auto;
-  padding-inline: 20px;
-}
-
-@media (min-width: 768px) {
-  .container-editorial {
-    padding-inline: 48px;
+  .safe-pt {
+    padding-top: max(12px, env(safe-area-inset-top));
   }
 }
 
-/* Subtle Film Grain Texture */
-.grain-overlay {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  opacity: 0.035;
-  pointer-events: none;
-}
-
-/* Link Underline Sweep (Every inline link) */
-.link-sweep {
-  position: relative;
-  display: inline-block;
-}
-
-.link-sweep::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 100%;
-  height: 1.5px;
-  background-color: var(--gold);
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 0.25s var(--ease-reveal);
-}
-
-@media (hover: hover) {
-  .link-sweep:hover::after {
-    transform: scaleX(1);
-    transform-origin: left center;
-  }
-}
-
-.link-sweep:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left center;
-}
-
-/* Hover & Touch Interactive Button Press Feedback */
-.btn-press {
-  transition:
-    transform 0.25s var(--ease-reveal),
-    background-color 0.25s var(--ease-reveal),
-    border-color 0.25s var(--ease-reveal),
-    color 0.25s var(--ease-reveal);
-}
-
-.btn-press:active {
-  transform: scale(0.97);
-}
-
-/* Blur-up Reveal for Images */
-.img-blur-up {
-  filter: blur(8px);
-  transform: scale(1.03);
-  transition: filter 0.5s var(--ease-reveal), transform 0.5s var(--ease-reveal);
-}
-
-.img-blur-up.is-loaded {
-  filter: blur(0);
-  transform: scale(1);
-}
-
-/* Circular Text Spin */
-@keyframes spinSlow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.spin-slow {
-  animation: spinSlow 14s linear infinite;
-}
-
-/* Accessible Gold / Ember Focus Ring */
+/* Accessibility focus outline */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-textarea:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
+textarea:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 2px;
 }
 
-/* Thin Styled Scrollbar (Desktop only) */
-@media (hover: hover) and (pointer: fine) {
-  ::-webkit-scrollbar {
-    width: 7px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--ink);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--surface);
-    border-radius: 9999px;
-    border: 1px solid var(--line);
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--ember);
-  }
-}
-
-/* Ensure 16px+ Inputs to prevent iOS Safari auto-zoom */
+/* Minimum 16px on mobile form inputs to prevent Safari zoom */
 input,
 textarea {
   font-size: 16px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .spin-slow {
-    animation: none !important;
+/* Thin teal scrollbar on pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 8px;
   }
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg-dark);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-accent-dark);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent);
+  }
+}
 
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
