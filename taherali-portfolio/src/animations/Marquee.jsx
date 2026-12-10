@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useLenis } from './useLenis';
 
 /**
- * Infinite RAF marquee whose speed boosts dynamically with Lenis scroll velocity,
- * pauses on hover, pauses when off-screen, and disables under reduced motion.
+ * Infinite RAF marquee using two exact equal-width half-tracks for seamless zero-jerk looping.
+ * Speed boosts with Lenis scroll velocity; pauses on hover, off-screen, and reduced motion.
  */
 const Marquee = ({
   items,
@@ -63,8 +63,9 @@ const Marquee = ({
       rafId = requestAnimationFrame(step);
     };
 
-    if (direction === 'right') {
-      offsetRef.current = -(track.scrollWidth / 2 || 200);
+    const initHalf = track.scrollWidth / 2;
+    if (direction === 'right' && initHalf > 0) {
+      offsetRef.current = -initHalf;
     }
 
     rafId = requestAnimationFrame(step);
@@ -75,7 +76,8 @@ const Marquee = ({
     };
   }, [direction, speed, getVelocity]);
 
-  const loopItems = [...items, ...items, ...items, ...items];
+  // Two repeated groups inside each half so ultra-wide 1920px screens remain filled
+  const halfTrackItems = [...items, ...items];
 
   return (
     <div
@@ -88,10 +90,17 @@ const Marquee = ({
       }}
       className={`overflow-hidden select-none ${className}`}
     >
-      <div ref={trackRef} className="flex w-max items-center gap-4 will-change-transform">
-        {loopItems.map((item, idx) => (
-          <div key={`${typeof item === 'string' ? item : item.id || idx}-${idx}`} className="shrink-0">
-            {renderItem(item, idx)}
+      <div ref={trackRef} className="flex w-max items-center will-change-transform">
+        {[0, 1].map((halfIdx) => (
+          <div key={halfIdx} className="flex items-center gap-4 pr-4 shrink-0">
+            {halfTrackItems.map((item, idx) => (
+              <div
+                key={`${halfIdx}-${typeof item === 'string' ? item : item.id || idx}-${idx}`}
+                className="shrink-0"
+              >
+                {renderItem(item, idx)}
+              </div>
+            ))}
           </div>
         ))}
       </div>
@@ -100,4 +109,3 @@ const Marquee = ({
 };
 
 export default Marquee;
-

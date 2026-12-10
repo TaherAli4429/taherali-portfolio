@@ -7,6 +7,7 @@ import { aboutContent, personalInfo } from '../data/portfolioData';
 import SplitReveal from '../animations/SplitReveal';
 import Counter from '../animations/Counter';
 import AnimatedDivider from './AnimatedDivider';
+import { TechBadgeIcon } from './BrandIcons';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -91,8 +92,9 @@ const About = () => {
                   }}
                   className={`hidden sm:block absolute ${positions[idx]} z-30 pointer-events-none`}
                 >
-                  <span className="inline-block px-3 py-1.5 rounded-full bg-[#06080D] border border-[#22D3EE]/35 font-mono text-[11px] font-semibold text-white shadow-lg">
-                    {tech}
+                  <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#06080D] border border-[#22D3EE]/35 font-mono text-[11px] font-semibold text-white shadow-lg">
+                    <TechBadgeIcon name={tech} className="w-3.5 h-3.5 text-[#22D3EE]" />
+                    <span>{tech}</span>
                   </span>
                 </div>
               );
@@ -100,8 +102,9 @@ const About = () => {
 
             {/* Draggable Spring-Back Lanyard ID Card */}
             <motion.div
-              initial={shouldReduce ? { opacity: 1 } : { y: -70, rotate: -6, opacity: 0 }}
+              initial={shouldReduce ? false : { y: -70, rotate: -6, opacity: 0 }}
               whileInView={{ y: 0, rotate: -2, opacity: 1 }}
+              whileHover={shouldReduce ? undefined : { rotate: 1.5, y: -4 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ type: 'spring', stiffness: 120, damping: 12 }}
               drag={!shouldReduce}

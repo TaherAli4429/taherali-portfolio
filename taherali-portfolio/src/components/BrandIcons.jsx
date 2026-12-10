@@ -1,4 +1,6 @@
-// Official Simple Icons vector paths for brand marks removed from lucide-react v1+
+import { Database, Code2, Cpu, GitBranch, Layers, Send } from 'lucide-react';
+
+// Official Simple Icons vector paths for brand marks & tech stack icons
 
 export const GitHubBrandIcon = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" className={`${className} fill-current`} aria-hidden="true">
@@ -17,3 +19,55 @@ export const InstagramBrandIcon = ({ className = 'w-4 h-4' }) => (
     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
   </svg>
 );
+
+export const TechBadgeIcon = ({ name, className = 'w-3.5 h-3.5' }) => {
+  const key = (name || '').toLowerCase();
+
+  if (key.includes('flutter')) {
+    return (
+      <svg viewBox="0 0 24 24" className={`${className} fill-current`} aria-hidden="true">
+        <path d="M14.314 0L2.3 12 6 15.7 21.684.013h-7.357L14.314 0zm.014 11.072L7.857 17.53l6.47 6.47H21.7l-6.46-6.468 6.46-6.46h-7.37z" />
+      </svg>
+    );
+  }
+  if (key.includes('dart')) {
+    return (
+      <svg viewBox="0 0 24 24" className={`${className} fill-current`} aria-hidden="true">
+        <path d="M4.105 4.105S9.158 1.58 11.684.316a3.079 3.079 0 011.481-.315c.766.047 1.677.788 1.677.788L24 9.948v9.789h-4.263V24H9.789l-9-9C.303 14.5 0 13.795 0 13.105c0-.319.18-.818.316-1.105l3.789-7.895zm.679.679v11.787c.002.543.021 1.024.498 1.508L10.204 23h8.533v-4.263L4.784 4.784z" />
+      </svg>
+    );
+  }
+  if (key.includes('python')) {
+    return (
+      <svg viewBox="0 0 24 24" className={`${className} fill-current`} aria-hidden="true">
+        <path d="M11.914 0C5.82 0 6.2 2.656 6.2 2.656l.007 2.752h5.814v.826H3.9S0 5.789 0 11.969c0 6.18 3.403 5.96 3.403 5.96h2.03v-2.867s-.109-3.42 3.35-3.42h5.766s3.24.052 3.24-3.148V3.202S18.28 0 11.914 0z" />
+      </svg>
+    );
+  }
+  if (key === 'git') {
+    return <GitBranch className={className} aria-hidden="true" />;
+  }
+  if (key === 'github') {
+    return <GitHubBrandIcon className={className} />;
+  }
+  if (key.includes('mysql')) {
+    return <Database className={className} aria-hidden="true" />;
+  }
+  if (key.includes('spring')) {
+    return (
+      <svg viewBox="0 0 24 24" className={`${className} fill-current`} aria-hidden="true">
+        <path d="M21.9 12c0-1.6-.4-3.1-1.1-4.5l-1.9 1.2c.5 1 .8 2.1.8 3.3 0 4.2-3.4 7.7-7.7 7.7-1.2 0-2.3-.3-3.3-.8L7.5 20.8c1.4.7 2.9 1.1 4.5 1.1 5.5 0 9.9-4.4 9.9-9.9zM12 2.1C6.5 2.1 2.1 6.5 2.1 12c0 1.6.4 3.1 1.1 4.5l1.9-1.2c-.5-1-.8-2.1-.8-3.3 0-4.2 3.4-7.7 7.7-7.7 1.2 0 2.3.3 3.3.8l1.2-1.9C15.1 2.5 13.6 2.1 12 2.1zm1 4.4h-2v6h2v-6z" />
+      </svg>
+    );
+  }
+  if (key.includes('java')) {
+    return <Cpu className={className} aria-hidden="true" />;
+  }
+  if (key.includes('postman') || key.includes('rest')) {
+    return <Send className={className} aria-hidden="true" />;
+  }
+  if (key.includes('mvvm') || key.includes('dsa')) {
+    return <Layers className={className} aria-hidden="true" />;
+  }
+  return <Code2 className={className} aria-hidden="true" />;
+};

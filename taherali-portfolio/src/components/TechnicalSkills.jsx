@@ -4,6 +4,7 @@ import { Code2, Database, Smartphone, Wrench } from 'lucide-react';
 import { skillsContent } from '../data/portfolioData';
 import SplitReveal from '../animations/SplitReveal';
 import Marquee from '../animations/Marquee';
+import { TechBadgeIcon } from './BrandIcons';
 import { EASE_EDITORIAL } from '../constants/motion';
 
 const CARD_ICONS = {
@@ -109,8 +110,8 @@ const TechnicalSkills = () => {
           speed={48}
           renderItem={(label) => (
             <span className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#06080D] border border-white/12 font-mono text-xs uppercase tracking-wider text-white">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#22D3EE]" />
-              {label}
+              <TechBadgeIcon name={label} className="w-3.5 h-3.5 text-[#22D3EE]" />
+              <span>{label}</span>
             </span>
           )}
         />
@@ -120,8 +121,8 @@ const TechnicalSkills = () => {
           speed={52}
           renderItem={(label) => (
             <span className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#1F5BFF]/15 border border-[#1F5BFF]/40 font-mono text-xs uppercase tracking-wider text-white">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FFB547]" />
-              {label}
+              <TechBadgeIcon name={label} className="w-3.5 h-3.5 text-[#FFB547]" />
+              <span>{label}</span>
             </span>
           )}
         />
