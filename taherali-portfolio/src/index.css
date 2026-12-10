@@ -40,9 +40,16 @@ body {
   background-color: var(--ink);
   color: #FFFFFF;
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--ink);
 }
 
 h1, h2, h3, .font-display {
