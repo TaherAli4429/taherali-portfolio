@@ -1,0 +1,110 @@
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { LenisContext } from './lenisContext';
+
+gsap.registerPlugin(ScrollTrigger);
+
+/**
+ * SmoothScroll provider integrating Lenis (lerp 0.08, smoothWheel, syncTouch false)
+ * directly with GSAP ScrollTrigger via gsap.ticker and exposing scroll velocity/progress.
+ */
+const SmoothScroll = ({ children }) => {
+  const lenisRef = useRef(null);
+  const velocityRef = useRef(0);
+  const progressRef = useRef(0);
+  const listenersRef = useRef(new Set());
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      ScrollTrigger.refresh();
+      return undefined;
+    }
+
+    const lenis = new Lenis({
+      lerp: 0.08,
+      smoothWheel: true,
+      syncTouch: false,
+    });
+
+    lenisRef.current = lenis;
+
+    const onScroll = ({ velocity, progress, scroll }) => {
+      velocityRef.current = velocity || 0;
+      progressRef.current = progress || 0;
+      ScrollTrigger.update();
+      listenersRef.current.forEach((cb) => cb({ velocity: velocity || 0, progress: progress || 0, scroll: scroll || 0 }));
+    };
+
+    lenis.on('scroll', onScroll);
+
+    const onTick = (time) => {
+      lenis.raf(time * 1000);
+    };
+
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
+
+    const refresh = () => ScrollTrigger.refresh();
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(refresh);
+    }
+    window.addEventListener('load', refresh);
+
+    return () => {
+      window.removeEventListener('load', refresh);
+      lenis.off('scroll', onScroll);
+      gsap.ticker.remove(onTick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  const scrollTo = useCallback((target, options = {}) => {
+    const {
+      offset = 0,
+      duration = 1.4,
+      easing = (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    } = options;
+
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, { offset, duration, easing });
+    } else if (typeof target === 'number') {
+      window.scrollTo({ top: target, behavior: 'smooth' });
+    } else if (typeof target === 'string') {
+      const el = document.querySelector(target);
+      el?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
+
+  const stop = useCallback(() => {
+    lenisRef.current?.stop();
+  }, []);
+
+  const start = useCallback(() => {
+    lenisRef.current?.start();
+  }, []);
+
+  const subscribe = useCallback((cb) => {
+    listenersRef.current.add(cb);
+    return () => listenersRef.current.delete(cb);
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      scrollTo,
+      stop,
+      start,
+      getVelocity: () => velocityRef.current,
+      getProgress: () => progressRef.current,
+      subscribe,
+    }),
+    [scrollTo, stop, start, subscribe]
+  );
+
+  return <LenisContext.Provider value={value}>{children}</LenisContext.Provider>;
+};
+
+export default SmoothScroll;

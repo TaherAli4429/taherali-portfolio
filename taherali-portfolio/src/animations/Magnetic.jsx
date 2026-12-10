@@ -6,22 +6,21 @@ const Magnetic = ({ children, className = '', strength = 0.28 }) => {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const shouldReduce = useReducedMotion();
 
-  const handleMouseMove = (e) => {
+  const onMove = (e) => {
     if (shouldReduce || !ref.current) return;
     if (window.matchMedia('(pointer: coarse)').matches) return;
     const rect = ref.current.getBoundingClientRect();
-    const x = (e.clientX - (rect.left + rect.width / 2)) * strength;
-    const y = (e.clientY - (rect.top + rect.height / 2)) * strength;
-    setOffset({ x, y });
+    setOffset({
+      x: (e.clientX - (rect.left + rect.width / 2)) * strength,
+      y: (e.clientY - (rect.top + rect.height / 2)) * strength,
+    });
   };
-
-  const handleMouseLeave = () => setOffset({ x: 0, y: 0 });
 
   return (
     <motion.div
       ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onMouseMove={onMove}
+      onMouseLeave={() => setOffset({ x: 0, y: 0 })}
       animate={{ x: offset.x, y: offset.y }}
       transition={{ type: 'spring', stiffness: 280, damping: 18, mass: 0.4 }}
       className={`inline-flex ${className}`}

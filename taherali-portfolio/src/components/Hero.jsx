@@ -3,21 +3,17 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, Download } from 'lucide-react';
 import cutoutPortrait from '../assets/taherali-cutout.webp';
 import { personalInfo } from '../data/portfolioData';
-import { scrollToSection } from '../animations/lenisSetup';
-import SplitText from '../animations/SplitText';
+import { useLenis } from '../animations/useLenis';
+import SplitReveal from '../animations/SplitReveal';
 import Magnetic from '../animations/Magnetic';
-import { useParallax } from '../animations/useParallax';
+import Parallax from '../animations/Parallax';
 import { EASE_EDITORIAL } from '../constants/motion';
 
-const HERO_PORTRAIT_SCROLL = { scale: 0.92, opacity: 0.35 };
-
 const Hero = ({ ready }) => {
-  const sectionRef = useRef(null);
-  const portraitScrollRef = useRef(null);
+  const { scrollTo } = useLenis();
   const shouldReduce = useReducedMotion();
+  const sectionRef = useRef(null);
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
-
-  useParallax(portraitScrollRef, sectionRef, 8, HERO_PORTRAIT_SCROLL);
 
   const handleMouseMove = (e) => {
     if (shouldReduce) return;
@@ -35,53 +31,47 @@ const Hero = ({ ready }) => {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setMouse({ x: 0, y: 0 })}
-      className="relative lg:sticky lg:top-0 z-10 w-full h-screen min-h-[680px] overflow-hidden hero-gradient-surface text-white"
+      className="relative lg:sticky lg:top-0 z-10 w-full h-screen min-h-[680px] overflow-hidden hero-cobalt-surface text-white"
     >
-      {/* Film Grain & Soft Vignette */}
+      {/* Film Grain & Vignette */}
       <div aria-hidden="true" className="absolute inset-0 grain-overlay z-[1]" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[2]"
         style={{
           background:
-            'radial-gradient(ellipse 90% 85% at 65% 48%, transparent 32%, rgba(10,10,10,0.68) 100%)',
+            'radial-gradient(ellipse 90% 85% at 65% 45%, transparent 28%, rgba(6,8,13,0.72) 100%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#0A0A0A]/90 via-[#0A0A0A]/45 to-transparent z-[4]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#06080D]/90 via-[#06080D]/45 to-transparent z-[4]"
       />
 
-      {/* Floating Geometric Shapes Behind Portrait (different mouse parallax depths) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[2] overflow-hidden"
-      >
-        {/* Depth 1: Concentric Hairline Ring */}
+      {/* Depth Layer 1: Floating Geometric Shapes */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] overflow-hidden">
         <motion.div
           animate={shouldReduce ? undefined : { y: [-8, 8, -8], rotate: [0, 8, 0] }}
           transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
           style={{
             transform: shouldReduce
               ? undefined
-              : `translate3d(${mouse.x * -24}px, ${mouse.y * -20}px, 0)`,
+              : `translate3d(${mouse.x * -28}px, ${mouse.y * -22}px, 0)`,
           }}
-          className="absolute top-[16%] right-[12%] md:right-[18%] w-56 h-56 md:w-80 md:h-80 rounded-full border border-white/15"
+          className="absolute top-[16%] right-[12%] md:right-[18%] w-56 h-56 md:w-80 md:h-80 rounded-full border border-[#22D3EE]/20"
         />
 
-        {/* Depth 2: Rotated Architectural Square */}
         <motion.div
-          animate={shouldReduce ? undefined : { y: [10, -10, 10], rotate: [12, 22, 12] }}
+          animate={shouldReduce ? undefined : { y: [10, -10, 10], rotate: [12, 24, 12] }}
           transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
           style={{
             transform: shouldReduce
               ? undefined
-              : `translate3d(${mouse.x * 34}px, ${mouse.y * 26}px, 0)`,
+              : `translate3d(${mouse.x * 36}px, ${mouse.y * 28}px, 0)`,
           }}
-          className="hidden sm:block absolute top-[24%] left-[48%] md:left-[50%] w-24 h-24 md:w-36 md:h-36 rounded-2xl border border-[#8E6FCE]/45 bg-[#8E6FCE]/5"
+          className="hidden sm:block absolute top-[22%] left-[48%] w-24 h-24 md:w-36 md:h-36 rounded-[20px] border border-white/15 bg-[#1F5BFF]/10"
         />
 
-        {/* Depth 3: Minimal Dashed Arc */}
         <motion.svg
           viewBox="0 0 120 120"
           animate={shouldReduce ? undefined : { rotate: [0, 360] }}
@@ -91,7 +81,7 @@ const Hero = ({ ready }) => {
               ? undefined
               : `translate3d(${mouse.x * -16}px, ${mouse.y * 18}px, 0)`,
           }}
-          className="hidden md:block absolute bottom-[26%] right-[8%] w-32 h-32 text-white/15"
+          className="hidden md:block absolute bottom-[26%] right-[8%] w-32 h-32 text-[#22D3EE]/25"
         >
           <circle
             cx="60"
@@ -103,37 +93,29 @@ const Hero = ({ ready }) => {
             strokeDasharray="6 10"
           />
         </motion.svg>
-
-        {/* Depth 4: Corner Crosshair Accent */}
-        <div
-          style={{
-            transform: shouldReduce
-              ? undefined
-              : `translate3d(${mouse.x * 18}px, ${mouse.y * -14}px, 0)`,
-          }}
-          className="hidden lg:block absolute top-[18%] left-[12%] font-mono text-xs tracking-[0.28em] text-white/30"
-        >
-          + 12.97° N · 77.59° E
-        </div>
       </div>
 
-      {/* Cutout Portrait — Large, Right/Center, Bottom-Aligned */}
-      <div
-        ref={portraitScrollRef}
+      {/* Depth Layer 2: Cutout Portrait with Clip-Path Reveal + Slow Scale-Down + Scroll Fade */}
+      <Parallax
+        yPercent={8}
+        scale={0.92}
+        opacity={0.35}
+        start="top top"
+        end="bottom top"
         className="pointer-events-none absolute bottom-0 right-1/2 translate-x-1/2 md:translate-x-0 md:right-[6%] lg:right-[10%] xl:right-[13%] h-[68vh] sm:h-[76vh] md:h-[88vh] w-auto max-w-[92vw] z-[3] flex items-end justify-center"
       >
         <motion.div
           initial={
             shouldReduce
               ? { opacity: 1 }
-              : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.06, opacity: 0.4 }
+              : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.09, opacity: 0.4 }
           }
           animate={
             ready
               ? { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, opacity: 1 }
               : undefined
           }
-          transition={{ duration: 1.05, delay: 0.15, ease: EASE_EDITORIAL }}
+          transition={{ duration: 1.1, delay: 0.14, ease: EASE_EDITORIAL }}
           style={{
             transform: shouldReduce
               ? undefined
@@ -149,10 +131,18 @@ const Hero = ({ ready }) => {
             loading="eager"
           />
         </motion.div>
-      </div>
+      </Parallax>
 
-      {/* Foreground Content Layer */}
-      <div className="relative z-10 h-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:pl-24 lg:pr-12 pb-16 sm:pb-14 md:pb-16 flex flex-col justify-end">
+      {/* Depth Layer 3: Foreground Content */}
+      <div
+        style={{
+          transform: shouldReduce
+            ? undefined
+            : `translate3d(${mouse.x * 8}px, ${mouse.y * 6}px, 0)`,
+          transition: 'transform 0.25s ease-out',
+        }}
+        className="relative z-10 h-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:pl-24 lg:pr-12 pb-20 sm:pb-14 md:pb-16 flex flex-col justify-end"
+      >
         <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
           {/* Bottom-Left Text Block */}
           <div className="max-w-2xl">
@@ -160,33 +150,33 @@ const Hero = ({ ready }) => {
               initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 12 }}
               animate={ready ? { opacity: 1, y: 0 } : undefined}
               transition={{ duration: 0.5, delay: 0.1, ease: EASE_EDITORIAL }}
-              className="font-mono text-xs uppercase tracking-[0.25em] text-[#D8C7FF] mb-3"
+              className="font-mono text-xs uppercase tracking-[0.24em] text-[#22D3EE] mb-3"
             >
-              {personalInfo.title} · {personalInfo.location}
+              {personalInfo.role} · {personalInfo.location}
             </motion.p>
 
-            {/* Huge Heavy Sans 2-Line H1 */}
+            {/* Heavy 2-line H1 */}
             <h1 className="type-hero text-white mb-4">
-              <SplitText
+              <SplitReveal
                 lines={["Hi, I'm", personalInfo.name]}
-                delay={0.12}
-                stagger={0.1}
+                delay={0.14}
+                stagger={0.11}
                 inView={false}
                 animateNow={ready}
               />
             </h1>
 
-            {/* Concise One-Line Summary */}
+            {/* Concise 1-line subtitle */}
             <motion.p
               initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 16 }}
               animate={ready ? { opacity: 1, y: 0 } : undefined}
               transition={{ duration: 0.6, delay: 0.42, ease: EASE_EDITORIAL }}
               className="text-sm sm:text-base md:text-lg text-white/80 max-w-xl leading-relaxed mb-7"
             >
-              {personalInfo.heroSummary}
+              {personalInfo.heroSubtitle}
             </motion.p>
 
-            {/* 3 Staggered Magnetic CTA Buttons */}
+            {/* 3 Staggered Buttons */}
             <motion.div
               initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 18 }}
               animate={ready ? { opacity: 1, y: 0 } : undefined}
@@ -198,9 +188,9 @@ const Hero = ({ ready }) => {
                   href="#projects"
                   onClick={(e) => {
                     e.preventDefault();
-                    scrollToSection('#projects');
+                    scrollTo('#projects', { duration: 1.4 });
                   }}
-                  className="btn-wipe px-6 py-3 rounded-full bg-white text-[#0A0A0A] text-xs sm:text-sm font-bold hover:bg-[#8E6FCE] hover:text-white transition-colors duration-300 shadow-lg"
+                  className="px-6 py-3 rounded-full bg-white text-[#06080D] text-xs sm:text-sm font-bold hover:bg-[#22D3EE] transition-colors duration-300 shadow-lg"
                 >
                   View My Work
                 </a>
@@ -211,9 +201,9 @@ const Hero = ({ ready }) => {
                   href="#contact"
                   onClick={(e) => {
                     e.preventDefault();
-                    scrollToSection('#contact');
+                    scrollTo('#contact', { duration: 1.4 });
                   }}
-                  className="btn-wipe px-6 py-3 rounded-full bg-black/40 border border-white text-white text-xs sm:text-sm font-bold hover:bg-white hover:text-[#0A0A0A] transition-colors duration-300 backdrop-blur-md"
+                  className="px-6 py-3 rounded-full bg-[#06080D]/55 border border-white text-white text-xs sm:text-sm font-bold hover:bg-white hover:text-[#06080D] transition-colors duration-300 backdrop-blur-md"
                 >
                   Hire Me
                 </a>
@@ -223,7 +213,7 @@ const Hero = ({ ready }) => {
                 <a
                   href={personalInfo.resumeUrl}
                   download={personalInfo.resumeFileName}
-                  className="btn-wipe inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/45 text-white text-xs sm:text-sm font-bold hover:bg-white hover:text-[#0A0A0A] transition-colors duration-300 backdrop-blur-md"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/45 text-white text-xs sm:text-sm font-bold hover:border-[#22D3EE] hover:text-[#22D3EE] transition-colors duration-300 backdrop-blur-md"
                 >
                   <Download className="w-4 h-4" aria-hidden="true" />
                   <span>Download Resume</span>
@@ -232,17 +222,16 @@ const Hero = ({ ready }) => {
             </motion.div>
           </div>
 
-          {/* Bottom-Right: Circular Glass Button with Rotating Ring Text */}
+          {/* Bottom-Right: Rotating-Text Circular Glass Button */}
           <motion.button
             type="button"
-            onClick={() => scrollToSection('#about')}
+            onClick={() => scrollTo('#about', { duration: 1.4 })}
             initial={shouldReduce ? { opacity: 1 } : { opacity: 0, scale: 0.85 }}
             animate={ready ? { opacity: 1, scale: 1 } : undefined}
             transition={{ duration: 0.65, delay: 0.65, ease: EASE_EDITORIAL }}
             aria-label="Scroll to About section"
-            className="hidden sm:flex relative w-28 h-28 md:w-32 md:h-32 rounded-full border border-white/25 bg-black/30 backdrop-blur-md items-center justify-center group cursor-pointer hover:border-[#8E6FCE] hover:bg-[#8E6FCE]/25 transition-all duration-300 shrink-0"
+            className="hidden sm:flex relative w-28 h-28 md:w-32 md:h-32 rounded-full border border-white/25 bg-[#06080D]/40 backdrop-blur-md items-center justify-center group cursor-pointer hover:border-[#22D3EE] hover:bg-[#1F5BFF]/30 transition-all duration-300 shrink-0"
           >
-            {/* Rotating Circular SVG Label */}
             <svg
               viewBox="0 0 120 120"
               className="absolute inset-0 w-full h-full spin-slow pointer-events-none"
@@ -250,39 +239,29 @@ const Hero = ({ ready }) => {
             >
               <defs>
                 <path
-                  id="hero-circle-text"
+                  id="hero-story-ring"
                   d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
                 />
               </defs>
               <text
-                fill="rgba(255,255,255,0.85)"
+                fill="rgba(255,255,255,0.88)"
                 fontSize="9.5"
                 fontFamily="JetBrains Mono, monospace"
                 fontWeight="600"
                 letterSpacing="3.4"
               >
-                <textPath href="#hero-circle-text">
-                  MY STORY • SCROLL DOWN •
+                <textPath href="#hero-story-ring">
+                  MY STORY • SCROLL •
                 </textPath>
               </text>
             </svg>
 
             <span className="w-10 h-10 rounded-full bg-white/10 border border-white/25 flex items-center justify-center group-hover:translate-y-1 transition-transform">
-              <ArrowDown className="w-4 h-4 text-white" aria-hidden="true" />
+              <ArrowDown className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
             </span>
           </motion.button>
         </div>
       </div>
-
-      {/* Mobile Scroll Hint */}
-      <button
-        type="button"
-        onClick={() => scrollToSection('#about')}
-        aria-label="Scroll down"
-        className="sm:hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 text-white/70 hover:text-white cursor-pointer"
-      >
-        <ArrowDown className="w-5 h-5 animate-bounce" aria-hidden="true" />
-      </button>
     </section>
   );
 };

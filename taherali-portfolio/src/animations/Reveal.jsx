@@ -4,13 +4,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * Reusable GSAP ScrollTrigger reveal wrapper.
- * Supports variant="fade-up" | "slide-left" | "slide-right" | "clip-image".
- */
 const Reveal = ({
   children,
-  variant = 'fade-up',
+  variant = 'fade-up', // fade-up | slide-left | slide-right | clip-image
   delay = 0,
   duration = 0.8,
   className = '',
@@ -30,11 +26,11 @@ const Reveal = ({
 
     const fromVars =
       variant === 'slide-left'
-        ? { opacity: 0, x: -42 }
+        ? { opacity: 0, x: -46 }
         : variant === 'slide-right'
-        ? { opacity: 0, x: 42 }
+        ? { opacity: 0, x: 46 }
         : variant === 'clip-image'
-        ? { opacity: 0.25, clipPath: 'inset(18% 0% 0% 0%)' }
+        ? { opacity: 0.2, clipPath: 'inset(18% 0% 0% 0%)' }
         : { opacity: 0, y: 28 };
 
     const toVars =

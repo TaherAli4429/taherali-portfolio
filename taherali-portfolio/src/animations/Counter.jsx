@@ -1,29 +1,35 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * Animates a numeric value inside ref when element enters the viewport.
- */
-export const useCounter = (ref, target, { decimals = 0, suffix = '', prefix = '', duration = 1.2 } = {}) => {
+const Counter = ({
+  target,
+  decimals = 0,
+  suffix = '',
+  prefix = '',
+  duration = 1.25,
+  className = '',
+}) => {
+  const ref = useRef(null);
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
 
-    const format = (val) => `${prefix}${val.toFixed(decimals)}${suffix}`;
+    const fmt = (val) => `${prefix}${val.toFixed(decimals)}${suffix}`;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      el.textContent = format(target);
+      el.textContent = fmt(target);
       return undefined;
     }
 
-    const obj = { value: 0 };
+    const obj = { val: 0 };
     const ctx = gsap.context(() => {
       gsap.to(obj, {
-        value: target,
+        val: target,
         duration,
         ease: 'power2.out',
         scrollTrigger: {
@@ -32,11 +38,21 @@ export const useCounter = (ref, target, { decimals = 0, suffix = '', prefix = ''
           once: true,
         },
         onUpdate: () => {
-          el.textContent = format(obj.value);
+          el.textContent = fmt(obj.val);
         },
       });
     }, ref);
 
     return () => ctx.revert();
-  }, [ref, target, decimals, suffix, prefix, duration]);
+  }, [target, decimals, suffix, prefix, duration]);
+
+  return (
+    <span ref={ref} className={`tabular-nums ${className}`}>
+      {prefix}
+      {target.toFixed(decimals)}
+      {suffix}
+    </span>
+  );
 };
+
+export default Counter;

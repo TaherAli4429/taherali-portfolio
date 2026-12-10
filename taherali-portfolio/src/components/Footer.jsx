@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUp } from 'lucide-react';
-import { navigationLinks, personalInfo } from '../data/portfolioData';
-import { scrollToSection } from '../animations/lenisSetup';
+import { ArrowUp, Mail } from 'lucide-react';
+import { GitHubBrandIcon, LinkedInBrandIcon } from './BrandIcons';
+import { personalInfo, socialLinks } from '../data/portfolioData';
+import { useLenis } from '../animations/useLenis';
+import Magnetic from '../animations/Magnetic';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,20 +24,21 @@ const formatBengaluruTime = () => {
 };
 
 const Footer = () => {
-  const [bengaluruTime, setBengaluruTime] = useState(formatBengaluruTime);
-  const nameRef = useRef(null);
+  const [localTime, setLocalTime] = useState(formatBengaluruTime);
+  const { scrollTo } = useLenis();
+  const wordmarkRef = useRef(null);
 
   useEffect(() => {
-    const id = setInterval(() => setBengaluruTime(formatBengaluruTime()), 1000);
+    const id = setInterval(() => setLocalTime(formatBengaluruTime()), 1000);
     return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
-    const container = nameRef.current;
-    if (!container) return undefined;
+    const el = wordmarkRef.current;
+    if (!el) return undefined;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const chars = container.querySelectorAll('[data-footer-char]');
+    const chars = el.querySelectorAll('[data-rise-char]');
     if (prefersReduced || !chars.length) return undefined;
 
     const ctx = gsap.context(() => {
@@ -46,85 +49,112 @@ const Footer = () => {
           y: '0%',
           opacity: 1,
           duration: 0.7,
-          stagger: 0.028,
+          stagger: 0.025,
           ease: 'power3.out',
           scrollTrigger: {
-            trigger: container,
-            start: 'top 90%',
+            trigger: el,
+            start: 'top 92%',
             once: true,
           },
         }
       );
-    }, nameRef);
+    }, wordmarkRef);
 
     return () => ctx.revert();
   }, []);
 
-  const chars = personalInfo.name.toUpperCase().split('');
+  const lowerName = personalInfo.name.toLowerCase();
 
   return (
-    <footer className="bg-[#0A0A0A] text-white border-t border-white/10 pt-14 pb-10 px-5 sm:px-8 lg:px-12 overflow-hidden">
+    <footer className="bg-[#0C0F17] text-white/80 pt-14 pb-24 lg:pb-12 px-5 sm:px-8 lg:px-12 border-t border-white/10 overflow-hidden">
       <div className="max-w-[1440px] mx-auto">
-        {/* Top Metadata Row */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-12">
-          <div className="font-mono text-xs space-y-1">
-            <span className="block uppercase tracking-widest text-white/50">
-              Bengaluru, India (IST)
+        {/* Top Row: Bengaluru Local Time + Role + Back-to-Top */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-12 font-mono text-xs items-center">
+          <div>
+            <span className="block text-white/45 uppercase tracking-widest mb-1">
+              Local Time · Bengaluru
             </span>
-            <span className="block text-sm font-semibold tabular-nums text-white">
-              {bengaluruTime}
-            </span>
+            <span className="text-sm font-semibold text-white tabular-nums">{localTime}</span>
           </div>
 
-          <div className="flex flex-wrap gap-5 text-sm text-white/65">
-            {navigationLinks.map((link) => (
-              <a
-                key={link.id}
-                href={link.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection(link.href);
-                }}
-                className="link-sweep hover:text-white transition-colors"
+          <div className="md:text-center">
+            <span className="block text-white font-semibold">{personalInfo.role}</span>
+            <span className="text-white/50">REVA University · MCA 2025–2027</span>
+          </div>
+
+          <div className="flex md:justify-end">
+            <Magnetic>
+              <button
+                type="button"
+                onClick={() => scrollTo(0, { duration: 1.4 })}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/20 text-white hover:border-[#22D3EE] hover:text-[#22D3EE] transition-colors group cursor-pointer"
               >
-                {link.label}
-              </a>
-            ))}
+                <span>Back to top</span>
+                <ArrowUp
+                  className="w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-[360deg]"
+                  aria-hidden="true"
+                />
+              </button>
+            </Magnetic>
           </div>
-
-          <button
-            type="button"
-            onClick={() => scrollToSection('#home')}
-            className="inline-flex items-center gap-2 self-start md:self-auto px-4 py-2 rounded-full border border-white/20 font-mono text-xs uppercase tracking-wider hover:border-[#8E6FCE] hover:text-[#DFD2FF] transition-colors group cursor-pointer"
-          >
-            <span>Back to top</span>
-            <ArrowUp
-              className="w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-[360deg]"
-              aria-hidden="true"
-            />
-          </button>
         </div>
 
-        {/* Oversized Name with Letters Rising on Enter */}
+        {/* Giant Lowercase Wordmark Whose Letters Rise on Enter */}
         <div
-          ref={nameRef}
-          className="py-6 border-y border-white/10 overflow-hidden select-none text-center"
+          ref={wordmarkRef}
+          className="py-10 md:py-14 border-y border-white/10 overflow-hidden select-none text-center"
           aria-label={personalInfo.name}
         >
-          <p className="font-display text-[9.5vw] sm:text-[8.5vw] font-extrabold leading-[0.9] tracking-tighter uppercase whitespace-nowrap">
-            {chars.map((c, idx) => (
+          <h2 className="font-display text-[10vw] md:text-[9.5vw] leading-[0.9] font-extrabold tracking-tighter lowercase text-white whitespace-nowrap">
+            {lowerName.split('').map((c, idx) => (
               <span key={`${c}-${idx}`} className="inline-block overflow-hidden align-bottom">
-                <span data-footer-char className="inline-block">
+                <span data-rise-char className="inline-block">
                   {c === ' ' ? '\u00A0' : c}
                 </span>
               </span>
             ))}
-          </p>
+          </h2>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-xs text-white/50">
-          <span>© {new Date().getFullYear()} {personalInfo.name}</span>
-          <span>Flutter · Dart · Java · Spring Boot · MySQL</span>
+        {/* Bottom Row: Magnetic Socials + Copyright */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
+          <div className="flex items-center gap-3">
+            <Magnetic>
+              <a
+                href={socialLinks.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center hover:border-[#22D3EE] hover:text-[#22D3EE] transition-colors"
+              >
+                <GitHubBrandIcon className="w-4 h-4" />
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a
+                href={socialLinks.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center hover:border-[#22D3EE] hover:text-[#22D3EE] transition-colors"
+              >
+                <LinkedInBrandIcon className="w-4 h-4" />
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a
+                href={socialLinks.email}
+                aria-label="Email"
+                className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center hover:border-[#22D3EE] hover:text-[#22D3EE] transition-colors"
+              >
+                <Mail className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </Magnetic>
+          </div>
+
+          <p className="text-white/50">
+            © {new Date().getFullYear()} {personalInfo.name}.
+          </p>
         </div>
       </div>
     </footer>

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { useLenisSetup } from './animations/lenisSetup';
+import SmoothScroll from './animations/SmoothScroll';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
 import Navbar from './components/Navbar';
@@ -20,34 +20,34 @@ function App() {
   const [heroReady, setHeroReady] = useState(false);
   const handlePreloaderComplete = useCallback(() => setHeroReady(true), []);
 
-  useLenisSetup();
-
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#0A0A0A] text-white">
-        <Preloader onComplete={handlePreloaderComplete} />
-        <CustomCursor />
-        <Navbar />
-        <SocialDock />
+      <SmoothScroll>
+        <div className="min-h-screen bg-[#06080D] text-white">
+          <Preloader onComplete={handlePreloaderComplete} />
+          <CustomCursor />
+          <Navbar ready={heroReady} />
+          <SocialDock ready={heroReady} />
 
-        <main>
-          <Hero ready={heroReady} />
+          <main>
+            <Hero ready={heroReady} />
+            <div className="relative z-20">
+              <About />
+              <TechnicalSkills />
+              <Process />
+              <Projects />
+              <Experience />
+              <Education />
+              <Certifications />
+              <Contact />
+            </div>
+          </main>
+
           <div className="relative z-20">
-            <About />
-            <TechnicalSkills />
-            <Process />
-            <Projects />
-            <Experience />
-            <Education />
-            <Certifications />
-            <Contact />
+            <Footer />
           </div>
-        </main>
-
-        <div className="relative z-20">
-          <Footer />
         </div>
-      </div>
+      </SmoothScroll>
     </MotionConfig>
   );
 }

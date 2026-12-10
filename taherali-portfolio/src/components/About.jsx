@@ -1,195 +1,221 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import portraitWebp from '../assets/taherali-portrait.webp';
 import { aboutContent, personalInfo } from '../data/portfolioData';
-import SplitText from '../animations/SplitText';
-import Reveal from '../animations/Reveal';
-import { useCounter } from '../animations/useCounter';
-import { EASE_EDITORIAL } from '../constants/motion';
+import SplitReveal from '../animations/SplitReveal';
+import Counter from '../animations/Counter';
+import AnimatedDivider from './AnimatedDivider';
 
-const StatBox = ({ target, decimals, suffix, label }) => {
-  const numRef = useRef(null);
-  useCounter(numRef, target, { decimals, suffix, duration: 1.25 });
-
-  return (
-    <div className="rounded-2xl bg-[#0A0A0A]/25 border border-white/15 p-4 backdrop-blur-sm">
-      <div
-        ref={numRef}
-        className="font-display text-3xl sm:text-4xl font-extrabold text-white tabular-nums"
-      >
-        {target.toFixed(decimals)}
-        {suffix}
-      </div>
-      <div className="font-mono text-[11px] uppercase tracking-wider text-white/75 mt-1">
-        {label}
-      </div>
-    </div>
-  );
-};
+gsap.registerPlugin(ScrollTrigger);
 
 const About = () => {
+  const sectionRef = useRef(null);
+  const paragraphRef = useRef(null);
   const shouldReduce = useReducedMotion();
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [cursorOffset, setCursorOffset] = useState({ x: 0, y: 0 });
 
-  const handleCardMove = (e) => {
+  // Word-by-word scroll scrub reveal (opacity 0.15 -> 1)
+  useEffect(() => {
+    const p = paragraphRef.current;
+    if (!p || shouldReduce) return undefined;
+
+    const words = p.querySelectorAll('[data-scrub-word]');
+    if (!words.length) return undefined;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        words,
+        { opacity: 0.15 },
+        {
+          opacity: 1,
+          stagger: 0.04,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: p,
+            start: 'top 82%',
+            end: 'bottom 58%',
+            scrub: 0.5,
+          },
+        }
+      );
+    }, paragraphRef);
+
+    return () => ctx.revert();
+  }, [shouldReduce]);
+
+  const handleMouseMove = (e) => {
     if (shouldReduce) return;
     if (window.matchMedia('(pointer: coarse)').matches) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width - 0.5;
-    const ny = (e.clientY - r.top) / r.height - 0.5;
-    setTilt({ rx: -ny * 10, ry: nx * 10 });
+    const rect = e.currentTarget.getBoundingClientRect();
+    setCursorOffset({
+      x: (e.clientX - rect.left) / rect.width - 0.5,
+      y: (e.clientY - rect.top) / rect.height - 0.5,
+    });
   };
+
+  const words = aboutContent.scrubParagraph.split(' ');
 
   return (
     <section
       id="about"
-      className="relative bg-[#8E6FCE] text-[#0A0A0A] pt-24 pb-36 md:pt-28 md:pb-44 px-5 sm:px-8 lg:px-12 overflow-hidden z-20"
+      ref={sectionRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setCursorOffset({ x: 0, y: 0 })}
+      className="relative bg-[#1F5BFF] text-white pt-24 pb-36 md:pt-28 md:pb-44 px-5 sm:px-8 lg:px-12 overflow-hidden z-20"
     >
       <div className="max-w-[1440px] mx-auto relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-          {/* Left Side: Spring-Swaying Lanyard Portrait Card + Floating Tech Chips */}
-          <div className="lg:col-span-5 flex justify-center relative py-6">
-            {/* Orbiting / Floating Tech Chips */}
-            {!shouldReduce && (
-              <div aria-hidden="true" className="hidden sm:block pointer-events-none">
-                <motion.span
-                  animate={{ y: [-6, 6, -6], x: [-3, 3, -3] }}
-                  transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute top-6 left-4 md:left-8 px-3 py-1.5 rounded-full bg-[#0A0A0A] text-white font-mono text-xs font-semibold shadow-lg z-30"
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left Side: Spring-Swaying Draggable ID/Lanyard Card + Cursor-Reactive Tech Chips */}
+          <div className="lg:col-span-5 flex justify-center relative py-8">
+            {/* Floating Cursor-Reactive Tech Chips */}
+            {aboutContent.floatingTech.map((tech, idx) => {
+              const positions = [
+                'top-4 left-2 sm:left-6',
+                'top-10 right-2 sm:right-6',
+                'top-1/2 -left-2 sm:left-0',
+                'top-1/2 -right-2 sm:right-0',
+                'bottom-8 left-4 sm:left-8',
+                'bottom-4 right-4 sm:right-8',
+              ];
+              const depth = (idx % 3 === 0 ? 1 : -1) * (14 + idx * 3);
+              return (
+                <div
+                  key={tech}
+                  style={{
+                    transform: shouldReduce
+                      ? undefined
+                      : `translate3d(${cursorOffset.x * depth}px, ${cursorOffset.y * depth}px, 0)`,
+                    transition: 'transform 0.25s ease-out',
+                  }}
+                  className={`hidden sm:block absolute ${positions[idx]} z-30 pointer-events-none`}
                 >
-                  Flutter &amp; Dart
-                </motion.span>
+                  <span className="inline-block px-3 py-1.5 rounded-full bg-[#06080D] border border-[#22D3EE]/35 font-mono text-[11px] font-semibold text-white shadow-lg">
+                    {tech}
+                  </span>
+                </div>
+              );
+            })}
 
-                <motion.span
-                  animate={{ y: [6, -6, 6], x: [3, -3, 3] }}
-                  transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute top-16 right-4 md:right-8 px-3 py-1.5 rounded-full bg-white text-[#0A0A0A] font-mono text-xs font-semibold shadow-lg z-30"
-                >
-                  Java · Spring Boot
-                </motion.span>
-
-                <motion.span
-                  animate={{ y: [-5, 7, -5] }}
-                  transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute bottom-6 left-6 md:left-10 px-3 py-1.5 rounded-full bg-[#0A0A0A] text-white font-mono text-xs font-semibold shadow-lg z-30"
-                >
-                  REST APIs · MySQL
-                </motion.span>
-              </div>
-            )}
-
-            {/* Swinging Physics Lanyard Card */}
+            {/* Draggable Spring-Back Lanyard ID Card */}
             <motion.div
-              initial={shouldReduce ? { opacity: 1 } : { y: -70, rotate: -7, opacity: 0 }}
+              initial={shouldReduce ? { opacity: 1 } : { y: -70, rotate: -6, opacity: 0 }}
               whileInView={{ y: 0, rotate: -2, opacity: 1 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ type: 'spring', stiffness: 110, damping: 12, mass: 1 }}
-              onMouseMove={handleCardMove}
-              onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
-              className="relative w-full max-w-[295px] pt-6 [perspective:1000px]"
+              transition={{ type: 'spring', stiffness: 120, damping: 12 }}
+              drag={!shouldReduce}
+              dragConstraints={{ top: 0, right: 0, bottom: 0, left: 0 }}
+              dragElastic={0.42}
+              dragTransition={{ bounceStiffness: 260, bounceDamping: 14 }}
+              whileDrag={{ scale: 1.03, rotate: 0, cursor: 'grabbing' }}
+              className="relative w-full max-w-[290px] pt-6 cursor-grab select-none"
             >
-              {/* Lanyard Strap & Metal Clasp */}
+              {/* Lanyard Strap & Clasp */}
               <div
                 aria-hidden="true"
-                className="absolute -top-24 left-1/2 -translate-x-1/2 w-3.5 h-32 bg-[#0A0A0A] shadow-inner z-0"
+                className="absolute -top-28 left-1/2 -translate-x-1/2 w-3.5 h-36 bg-[#06080D] shadow-inner z-0"
               />
               <div
                 aria-hidden="true"
-                className="absolute top-2 left-1/2 -translate-x-1/2 w-7 h-7 rounded bg-zinc-300 border border-zinc-500 shadow-md z-20 flex items-center justify-center"
+                className="absolute top-2 left-1/2 -translate-x-1/2 w-7 h-7 rounded-[6px] bg-slate-200 border border-slate-400 shadow-md z-20 flex items-center justify-center"
               >
-                <span className="w-2.5 h-1 rounded-full bg-zinc-700" />
+                <span className="w-2.5 h-1 rounded-full bg-slate-700" />
               </div>
 
-              {/* Card Body */}
-              <motion.div
-                animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
-                transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-                className="relative z-10 rounded-3xl bg-[#0A0A0A] p-3.5 text-white shadow-[0_28px_60px_rgba(0,0,0,0.45)] border border-white/15"
-              >
+              <div className="relative z-10 rounded-[20px] bg-[#06080D] p-3.5 border border-white/15 shadow-[0_28px_60px_rgba(6,8,13,0.45)]">
                 <div className="mx-auto w-14 h-2 rounded-full bg-white/15 mb-3" />
 
-                <div className="rounded-2xl overflow-hidden bg-zinc-900 aspect-[3/3.35]">
+                <div className="rounded-[12px] overflow-hidden bg-[#0C0F17] aspect-[3/3.35]">
                   <img
                     src={portraitWebp}
                     alt={personalInfo.name}
                     loading="lazy"
-                    className="w-full h-full object-cover object-top"
+                    className="w-full h-full object-cover object-top pointer-events-none"
                   />
                 </div>
 
-                <div className="pt-3.5 px-1 pb-1 flex items-center justify-between">
+                <div className="pt-3.5 px-1 flex items-center justify-between">
                   <div>
                     <p className="font-display font-bold text-base text-white">
                       {personalInfo.name}
                     </p>
-                    <p className="font-mono text-[11px] text-white/65">
-                      {personalInfo.title}
+                    <p className="font-mono text-[11px] text-[#22D3EE]">
+                      Drag to sway
                     </p>
                   </div>
-                  <span className="font-mono text-[11px] px-2.5 py-1 rounded-full bg-[#8E6FCE]/25 text-[#DFD2FF] border border-[#8E6FCE]/40">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#FFB547] text-[#06080D] font-mono text-[10px] font-bold">
                     MCA
                   </span>
                 </div>
-              </motion.div>
+              </div>
             </motion.div>
           </div>
 
-          {/* Right Side: SplitText Headline, Highlight Sweep, Bio & Real Counters */}
+          {/* Right Side: Scrubbed Word-by-Word Paragraph, Spark Underline, & Real Counters */}
           <div className="lg:col-span-7 flex flex-col gap-7">
             <div>
-              <span className="inline-block font-mono text-xs uppercase tracking-[0.22em] px-3.5 py-1.5 rounded-full bg-[#0A0A0A] text-white mb-5">
-                {aboutContent.badge}
+              <span className="inline-block px-3.5 py-1.5 rounded-full bg-[#06080D] font-mono text-xs uppercase tracking-[0.22em] text-[#22D3EE] mb-4">
+                {aboutContent.heading}
               </span>
-
-              <h2 className="type-section text-[#0A0A0A]">
-                <SplitText text={aboutContent.headline} mode="words" stagger={0.05} />
+              <h2 className="type-section text-white">
+                <SplitReveal
+                  text="Mobile UI craft with backend depth."
+                  skewOnScroll
+                />
               </h2>
             </div>
 
-            {/* Key Highlight Sweep Banner */}
-            <div className="relative inline-block w-fit">
-              <motion.span
-                aria-hidden="true"
-                initial={shouldReduce ? { scaleX: 1 } : { scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
-                viewport={{ once: true, amount: 0.5 }}
-                transition={{ duration: 0.75, ease: EASE_EDITORIAL }}
-                className="absolute inset-0 bg-[#0A0A0A] origin-left rounded-md"
-              />
-              <p className="relative z-10 px-3.5 py-1.5 font-mono text-xs sm:text-sm text-white font-semibold">
-                1 yr 8 mo Flutter Internship · REVA University MCA (2025–2027)
-              </p>
+            {/* Warm Spark Single Accent Underline */}
+            <div className="w-fit">
+              <span className="font-mono text-xs sm:text-sm text-white/95 font-semibold pb-1 border-b-2 border-[#FFB547]">
+                Flutter · Dart · Java · Spring Boot · MySQL
+              </span>
             </div>
 
-            {/* Staggered Paragraphs */}
-            <div className="space-y-4">
-              {aboutContent.paragraphs.map((para, idx) => (
-                <Reveal key={idx} delay={idx * 0.08}>
-                  <p className="text-base sm:text-lg font-medium leading-relaxed text-[#14111B]">
-                    {para}
-                  </p>
-                </Reveal>
+            {/* Word-by-word scroll scrub paragraph */}
+            <p
+              ref={paragraphRef}
+              className="text-lg sm:text-xl md:text-2xl font-medium leading-[1.6] text-white"
+            >
+              {words.map((word, idx) => (
+                <span key={`${word}-${idx}`} data-scrub-word className="inline-block mr-[0.28em]">
+                  {word}
+                </span>
               ))}
-            </div>
+            </p>
 
-            {/* Animated Counters (Real Resume Numbers Only) */}
+            {/* Real Resume Counters */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-              {aboutContent.counters.map((stat) => (
-                <StatBox key={stat.label} {...stat} />
+              {aboutContent.counters.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-[20px] bg-[#06080D]/35 border border-white/15 p-5"
+                >
+                  <Counter
+                    target={item.target}
+                    decimals={item.decimals}
+                    suffix={item.suffix}
+                    className="font-display text-3xl sm:text-4xl font-extrabold text-white block"
+                  />
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/80 mt-1 block">
+                    {item.label}
+                  </span>
+                </div>
               ))}
             </div>
 
-            {/* Interests Strip */}
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              <span className="font-mono text-xs uppercase tracking-wider font-bold text-[#0A0A0A]/80 mr-2">
+            {/* Interests */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs uppercase tracking-wider text-white/80 mr-1">
                 Interests:
               </span>
-              {aboutContent.interests.map((item) => (
+              {aboutContent.interests.map((interest) => (
                 <span
-                  key={item}
-                  className="px-3 py-1 rounded-full bg-[#0A0A0A]/10 border border-[#0A0A0A]/20 font-mono text-xs font-semibold text-[#0A0A0A]"
+                  key={interest}
+                  className="px-3 py-1 rounded-full bg-[#06080D]/30 border border-white/20 font-mono text-xs text-white"
                 >
-                  {item}
+                  {interest}
                 </span>
               ))}
             </div>
@@ -197,17 +223,7 @@ const About = () => {
         </div>
       </div>
 
-      {/* Organic Wavy Section Divider into Dark Skills */}
-      <motion.div
-        animate={shouldReduce ? undefined : { y: [0, 3, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute bottom-0 left-0 w-full pointer-events-none translate-y-1 z-20"
-        aria-hidden="true"
-      >
-        <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="w-full h-14 md:h-24 fill-[#0A0A0A]">
-          <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,119.62,189.5,99.8,242.79,81.82,282.88,63.6,321.39,56.44Z" />
-        </svg>
-      </motion.div>
+      <AnimatedDivider fillColor="#06080D" position="bottom" variant="wave" />
     </section>
   );
 };

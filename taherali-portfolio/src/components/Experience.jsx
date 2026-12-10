@@ -4,15 +4,16 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { experienceContent } from '../data/portfolioData';
-import SplitText from '../animations/SplitText';
+import SplitReveal from '../animations/SplitReveal';
 import Reveal from '../animations/Reveal';
+import AnimatedDivider from './AnimatedDivider';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const Experience = () => {
   const sectionRef = useRef(null);
   const lineRef = useRef(null);
-  const nodeRefs = useRef([]);
+  const nodeRef = useRef(null);
   const shouldReduce = useReducedMotion();
 
   useEffect(() => {
@@ -28,16 +29,15 @@ const Experience = () => {
           scrollTrigger: {
             trigger: sectionRef.current,
             start: 'top 65%',
-            end: 'bottom 75%',
+            end: 'bottom 70%',
             scrub: 0.65,
           },
         }
       );
 
-      nodeRefs.current.forEach((node) => {
-        if (!node) return;
+      if (nodeRef.current) {
         gsap.fromTo(
-          node,
+          nodeRef.current,
           { scale: 0, opacity: 0 },
           {
             scale: 1,
@@ -45,13 +45,13 @@ const Experience = () => {
             duration: 0.55,
             ease: 'back.out(2)',
             scrollTrigger: {
-              trigger: node,
-              start: 'top 82%',
+              trigger: nodeRef.current,
+              start: 'top 84%',
               once: true,
             },
           }
         );
-      });
+      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -61,127 +61,128 @@ const Experience = () => {
     <section
       id="experience"
       ref={sectionRef}
-      className="relative bg-[#8E6FCE] text-[#0A0A0A] pt-28 pb-36 md:pt-32 md:pb-40 px-5 sm:px-8 lg:px-12 overflow-hidden"
+      className="relative bg-[#1F5BFF] text-white pt-28 pb-36 md:pt-32 md:pb-40 px-5 sm:px-8 lg:px-12 overflow-hidden"
     >
-      {/* Top Organic Wavy Divider from Dark Projects */}
-      <div
-        aria-hidden="true"
-        className="absolute top-0 left-0 w-full pointer-events-none -translate-y-[1px] rotate-180 z-10"
-      >
-        <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="w-full h-12 md:h-20 fill-[#0A0A0A]">
-          <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,119.62,189.5,99.8,242.79,81.82,282.88,63.6,321.39,56.44Z" />
-        </svg>
-      </div>
+      <AnimatedDivider fillColor="#06080D" position="top" variant="angle" />
 
-      <div className="max-w-5xl mx-auto relative z-20">
+      <div className="max-w-5xl mx-auto relative z-10">
         <div className="text-center mb-16">
-          <span className="inline-block font-mono text-xs uppercase tracking-[0.22em] px-3.5 py-1.5 rounded-full bg-[#0A0A0A] text-white mb-4">
+          <span className="inline-block px-3.5 py-1.5 rounded-full bg-[#06080D] font-mono text-xs uppercase tracking-[0.22em] text-[#22D3EE] mb-4">
             {experienceContent.badge}
           </span>
-          <h2 className="type-section text-[#0A0A0A]">
-            <SplitText text={experienceContent.headline} mode="words" />
+          <h2 className="type-section text-white">
+            <SplitReveal text={experienceContent.heading} skewOnScroll />
           </h2>
         </div>
 
-        {/* Vertical Timeline */}
-        <div className="relative pl-8 sm:pl-12">
-          {/* Track */}
+        {/* Central / Left-Aligned Scroll-Drawn Timeline */}
+        <div className="relative pl-8 sm:pl-12 mb-12">
           <div
             aria-hidden="true"
-            className="absolute left-2.5 sm:left-4 top-2 bottom-2 w-[2px] bg-black/15 rounded-full"
+            className="absolute left-2.5 sm:left-4 top-2 bottom-2 w-[2px] bg-white/25 rounded-full"
           />
-          {/* Scroll-Drawn Line */}
           <div
             ref={lineRef}
             aria-hidden="true"
-            className="absolute left-2.5 sm:left-4 top-2 bottom-2 w-[2px] bg-[#0A0A0A] origin-top rounded-full"
+            className="absolute left-2.5 sm:left-4 top-2 bottom-2 w-[2px] bg-[#22D3EE] origin-top rounded-full"
           />
 
-          <div className="space-y-12">
-            {experienceContent.entries.map((entry, idx) => (
-              <div key={entry.id} className="relative">
-                {/* Popping Timeline Node */}
-                <span
-                  ref={(el) => {
-                    nodeRefs.current[idx] = el;
-                  }}
-                  aria-hidden="true"
-                  className="absolute -left-8 sm:-left-12 top-8 w-5 h-5 sm:w-8 sm:h-8 rounded-full bg-[#0A0A0A] border-2 border-white flex items-center justify-center shadow-md z-10"
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#8E6FCE]" />
-                </span>
+          {experienceContent.entries.map((exp) => (
+            <div key={exp.id} className="relative">
+              <span
+                ref={nodeRef}
+                aria-hidden="true"
+                className="absolute -left-8 sm:-left-12 top-8 w-5 h-5 sm:w-8 sm:h-8 rounded-full bg-[#06080D] border-2 border-[#22D3EE] flex items-center justify-center z-10"
+              >
+                <span className="w-2 h-2 rounded-full bg-[#22D3EE]" />
+              </span>
 
-                <Reveal variant={idx % 2 === 0 ? 'slide-left' : 'slide-right'}>
-                  <article className="rounded-[var(--radius-lg)] bg-[#0A0A0A] text-white p-6 sm:p-10 border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 mb-6 border-b border-white/10">
-                      <div>
-                        <span className="inline-block px-3 py-1 rounded-full bg-[#8E6FCE] text-white font-mono text-xs font-bold mb-3">
-                          {entry.tenure}
-                        </span>
-                        <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
-                          {entry.role}
-                        </h3>
-                        <p className="text-base sm:text-lg font-semibold text-[#DFD2FF] mt-1">
-                          {entry.organization}
-                        </p>
-                      </div>
-
-                      <div className="sm:text-right font-mono text-xs text-white/70 space-y-1">
-                        <p className="font-semibold text-white">{entry.duration}</p>
-                        <p className="inline-flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-[#8E6FCE]" aria-hidden="true" />
-                          <span>{entry.location}</span>
-                        </p>
-                      </div>
+              <Reveal variant="slide-left">
+                <article className="rounded-[20px] bg-[#06080D] text-white p-6 sm:p-10 border border-white/15 shadow-[0_24px_60px_rgba(6,8,13,0.45)]">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 mb-6 border-b border-white/10">
+                    <div>
+                      <span className="inline-block px-3 py-1 rounded-full bg-[#1F5BFF] text-white font-mono text-xs font-bold mb-3">
+                        {exp.tenure}
+                      </span>
+                      <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+                        {exp.role}
+                      </h3>
+                      <p className="text-base sm:text-lg font-semibold text-[#22D3EE] mt-1">
+                        {exp.organization}
+                      </p>
                     </div>
 
-                    {/* Staggered Bullets */}
-                    <ul className="space-y-3.5 mb-7">
-                      {entry.bullets.map((bullet, bIdx) => (
-                        <motion.li
-                          key={bIdx}
-                          initial={shouldReduce ? { opacity: 1 } : { opacity: 0, x: -14 }}
-                          whileInView={{ opacity: 1, x: 0 }}
-                          viewport={{ once: true, amount: 0.2 }}
-                          transition={{ duration: 0.4, delay: bIdx * 0.06 }}
-                          className="flex items-start gap-3 text-sm sm:text-base text-white/80 leading-relaxed"
-                        >
-                          <ArrowRight
-                            className="w-4 h-4 text-[#8E6FCE] mt-1 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{bullet}</span>
-                        </motion.li>
-                      ))}
-                    </ul>
-
-                    <div className="flex flex-wrap gap-2 pt-5 border-t border-white/10">
-                      {entry.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 font-mono text-xs text-white/90"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                    <div className="sm:text-right font-mono text-xs text-white/70 space-y-1">
+                      <p className="font-semibold text-white">{exp.duration}</p>
+                      <p className="inline-flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#22D3EE]" aria-hidden="true" />
+                        <span>{exp.location}</span>
+                      </p>
                     </div>
-                  </article>
-                </Reveal>
-              </div>
-            ))}
-          </div>
+                  </div>
+
+                  <ul className="space-y-3.5 mb-7">
+                    {exp.bullets.map((bullet, bIdx) => (
+                      <motion.li
+                        key={bIdx}
+                        initial={shouldReduce ? { opacity: 1 } : { opacity: 0, x: -14 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: 0.4, delay: bIdx * 0.06 }}
+                        className="flex items-start gap-3 text-sm sm:text-base text-white/80 leading-relaxed"
+                      >
+                        <ArrowRight className="w-4 h-4 text-[#22D3EE] mt-1 shrink-0" aria-hidden="true" />
+                        <span>{bullet}</span>
+                      </motion.li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-wrap gap-2 pt-5 border-t border-white/10">
+                    {exp.tech.map((t, tIdx) => (
+                      <motion.span
+                        key={t}
+                        initial={shouldReduce ? { opacity: 1 } : { opacity: 0, scale: 0.88 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: 0.3, delay: tIdx * 0.04 }}
+                        className="px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 font-mono text-xs text-white/90"
+                      >
+                        {t}
+                      </motion.span>
+                    ))}
+                  </div>
+                </article>
+              </Reveal>
+            </div>
+          ))}
         </div>
+
+        {/* "What I Shipped" Mini-Row (Real Resume Facts Only) */}
+        <Reveal variant="slide-right">
+          <div className="rounded-[20px] bg-[#06080D]/85 border border-white/15 p-6 sm:p-8">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#FFB547] block mb-4">
+              What I Shipped at Inspire Software Co.
+            </span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {experienceContent.shippedHighlights.map((item) => (
+                <div
+                  key={item.label}
+                  className="p-4 rounded-[12px] bg-[#0C0F17] border border-white/10"
+                >
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/55 block mb-1">
+                    {item.label}
+                  </span>
+                  <p className="font-display text-base font-bold text-white">
+                    {item.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
       </div>
 
-      {/* Bottom Wavy Divider into Dark Education */}
-      <div
-        aria-hidden="true"
-        className="absolute bottom-0 left-0 w-full pointer-events-none translate-y-1 z-10"
-      >
-        <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="w-full h-12 md:h-20 fill-[#0A0A0A]">
-          <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,119.62,189.5,99.8,242.79,81.82,282.88,63.6,321.39,56.44Z" />
-        </svg>
-      </div>
+      <AnimatedDivider fillColor="#06080D" position="bottom" variant="wave" />
     </section>
   );
 };
