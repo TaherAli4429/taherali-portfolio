@@ -102,12 +102,12 @@ const Hero = ({ ready }) => {
         opacity={0.35}
         start="top top"
         end="bottom top"
-        className="pointer-events-none absolute bottom-0 right-1/2 translate-x-1/2 md:translate-x-0 md:right-[6%] lg:right-[10%] xl:right-[13%] h-[68vh] sm:h-[76vh] md:h-[88vh] w-auto max-w-[92vw] z-[3] flex items-end justify-center"
+        className="pointer-events-none absolute bottom-0 right-1/2 translate-x-1/2 md:translate-x-0 md:right-[4%] lg:right-[8%] xl:right-[11%] h-[62vh] sm:h-[74vh] md:h-[86vh] w-auto max-w-[90vw] md:max-w-[52vw] lg:max-w-[45vw] z-[3] flex items-end justify-center"
       >
         <motion.div
           initial={
             shouldReduce
-              ? { opacity: 1 }
+              ? false
               : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.09, opacity: 0.4 }
           }
           animate={
@@ -122,12 +122,12 @@ const Hero = ({ ready }) => {
               : `translate3d(${mouse.x * 18}px, ${mouse.y * 10}px, 0)`,
             transition: 'transform 0.25s ease-out',
           }}
-          className="h-full flex items-end"
+          className="h-full flex items-end justify-center"
         >
           <img
             src={cutoutPortrait}
             alt="Taherali Tharadara portrait"
-            className="h-full w-auto max-w-none object-contain object-bottom drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+            className="h-full w-auto max-w-full object-contain object-bottom drop-shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
             loading="eager"
           />
         </motion.div>
@@ -141,7 +141,7 @@ const Hero = ({ ready }) => {
             : `translate3d(${mouse.x * 8}px, ${mouse.y * 6}px, 0)`,
           transition: 'transform 0.25s ease-out',
         }}
-        className="relative z-10 h-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:pl-24 lg:pr-12 pb-20 sm:pb-14 md:pb-16 flex flex-col justify-end"
+        className="relative z-10 h-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:pl-24 lg:pr-12 pb-24 sm:pb-14 md:pb-16 flex flex-col justify-end"
       >
         <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
           {/* Bottom-Left Text Block */}
@@ -245,13 +245,13 @@ const Hero = ({ ready }) => {
               </defs>
               <text
                 fill="rgba(255,255,255,0.88)"
-                fontSize="9.5"
+                fontSize="9.2"
                 fontFamily="JetBrains Mono, monospace"
                 fontWeight="600"
-                letterSpacing="3.4"
+                letterSpacing="2.4"
               >
-                <textPath href="#hero-story-ring">
-                  MY STORY • SCROLL •
+                <textPath href="#hero-story-ring" textLength="262" lengthAdjust="spacing">
+                  MY STORY • SCROLL DOWN •
                 </textPath>
               </text>
             </svg>
