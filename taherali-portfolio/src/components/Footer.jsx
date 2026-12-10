@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUp, Mail } from 'lucide-react';
@@ -27,6 +28,7 @@ const Footer = () => {
   const [localTime, setLocalTime] = useState(formatBengaluruTime);
   const { scrollTo } = useLenis();
   const wordmarkRef = useRef(null);
+  const shouldReduce = useReducedMotion();
 
   useEffect(() => {
     const id = setInterval(() => setLocalTime(formatBengaluruTime()), 1000);
@@ -37,18 +39,20 @@ const Footer = () => {
     const el = wordmarkRef.current;
     if (!el) return undefined;
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const chars = el.querySelectorAll('[data-rise-char]');
-    if (prefersReduced || !chars.length) return undefined;
+    if (shouldReduce || !chars.length) {
+      gsap.set(chars, { y: '0%', opacity: 1 });
+      return undefined;
+    }
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
         chars,
-        { y: '105%', opacity: 0 },
+        { y: '108%', opacity: 0 },
         {
           y: '0%',
           opacity: 1,
-          duration: 0.7,
+          duration: 0.72,
           stagger: 0.025,
           ease: 'power3.out',
           scrollTrigger: {
@@ -61,25 +65,38 @@ const Footer = () => {
     }, wordmarkRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [shouldReduce]);
 
   const lowerName = personalInfo.name.toLowerCase();
 
   return (
     <footer className="bg-[#0C0F17] text-white/80 pt-14 pb-24 lg:pb-12 px-5 sm:px-8 lg:px-12 border-t border-white/10 overflow-hidden">
       <div className="max-w-[1440px] mx-auto">
-        {/* Top Row: Bengaluru Local Time + Role + Back-to-Top */}
+        {/* Top Row: Bengaluru Local Time + Role/Location + Back-to-Top */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-12 font-mono text-xs items-center">
           <div>
-            <span className="block text-white/45 uppercase tracking-widest mb-1">
-              Local Time · Bengaluru
+            <span className="inline-flex items-center gap-2 text-white/55 uppercase tracking-widest mb-1.5">
+              <span
+                aria-hidden="true"
+                className={`w-2 h-2 rounded-full bg-[#22D3EE] ${
+                  shouldReduce ? '' : 'animate-pulse'
+                }`}
+              />
+              <span>Local Time · Bengaluru (IST)</span>
             </span>
-            <span className="text-sm font-semibold text-white tabular-nums">{localTime}</span>
+            <span className="block text-sm font-semibold text-white tabular-nums">
+              {localTime}
+            </span>
           </div>
 
-          <div className="md:text-center">
+          <div className="md:text-center space-y-1">
             <span className="block text-white font-semibold">{personalInfo.role}</span>
-            <span className="text-white/50">REVA University · MCA 2025–2027</span>
+            <a
+              href={socialLinks.email}
+              className="link-sweep text-white/65 hover:text-[#22D3EE] transition-colors"
+            >
+              {personalInfo.email}
+            </a>
           </div>
 
           <div className="flex md:justify-end">
@@ -99,13 +116,13 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Giant Lowercase Wordmark Whose Letters Rise on Enter */}
+        {/* Giant Lowercase Wordmark Whose Letters Rise on Enter (fluidly sized for 360px -> 1920px) */}
         <div
           ref={wordmarkRef}
-          className="py-10 md:py-14 border-y border-white/10 overflow-hidden select-none text-center"
+          className="py-8 sm:py-10 md:py-14 border-y border-white/10 overflow-hidden select-none text-center"
           aria-label={personalInfo.name}
         >
-          <h2 className="font-display text-[8.6vw] md:text-[9.2vw] leading-[0.9] font-extrabold tracking-tighter lowercase text-white whitespace-nowrap">
+          <h2 className="font-display text-[clamp(1.72rem,7.8vw,7.4rem)] leading-[0.95] font-extrabold tracking-tighter lowercase text-white whitespace-nowrap">
             {lowerName.split('').map((c, idx) => (
               <span key={`${c}-${idx}`} className="inline-block overflow-hidden align-bottom">
                 <span data-rise-char className="inline-block">
@@ -152,7 +169,7 @@ const Footer = () => {
             </Magnetic>
           </div>
 
-          <p className="text-white/50">
+          <p className="text-white/55">
             © {new Date().getFullYear()} {personalInfo.name}.
           </p>
         </div>
