@@ -1,58 +1,64 @@
 import { useEffect, useRef } from 'react';
 import { useLenis } from './useLenis';
+import { useIsTouch } from './useIsTouch';
 
 /**
- * Infinite RAF marquee using two exact equal-width half-tracks for seamless zero-jerk looping.
- * Speed boosts with Lenis scroll velocity; pauses on hover, off-screen, and reduced motion.
+ * Infinite dual-half marquee reacting to Lenis scroll velocity,
+ * slowing smoothly on touch devices, and pausing off-screen / on desktop hover.
  */
 const Marquee = ({
-  items,
+  items = [],
   direction = 'left', // 'left' | 'right'
-  speed = 48, // px per second
+  speed = 46, // px/sec
   renderItem,
   className = '',
 }) => {
   const containerRef = useRef(null);
   const trackRef = useRef(null);
-  const pausedRef = useRef(false);
-  const visibleRef = useRef(true);
   const offsetRef = useRef(0);
+  const hoveredRef = useRef(false);
+  const visibleRef = useRef(true);
   const { getVelocity } = useLenis();
+  const isTouch = useIsTouch();
 
   useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const container = containerRef.current;
     const track = trackRef.current;
-    if (!container || !track) return undefined;
+    if (prefersReduced || !container || !track) return undefined;
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return undefined;
+    const initHalf = track.scrollWidth / 2;
+    if (direction === 'right' && initHalf > 0) {
+      offsetRef.current = -initHalf;
+    }
 
-    const observer = new IntersectionObserver(
+    const io = new IntersectionObserver(
       ([entry]) => {
         visibleRef.current = entry.isIntersecting;
       },
-      { threshold: 0.02 }
+      { threshold: 0.05 }
     );
-    observer.observe(container);
+    io.observe(container);
 
     let rafId = null;
     let lastTime = performance.now();
-    const dirSign = direction === 'right' ? 1 : -1;
 
     const step = (now) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      if (!pausedRef.current && visibleRef.current) {
+      if (visibleRef.current && (!hoveredRef.current || isTouch)) {
         const halfWidth = track.scrollWidth / 2;
         if (halfWidth > 0) {
-          const velocityBoost = Math.min(180, Math.abs(getVelocity()) * 5.5);
-          const currentSpeed = speed + velocityBoost;
-          offsetRef.current += dirSign * currentSpeed * dt;
+          const velBoost = Math.min(3.0, Math.abs(getVelocity()) * 0.2);
+          const effectiveSpeed = (isTouch ? speed * 0.68 : speed) * (1 + velBoost);
+          const dir = direction === 'left' ? -1 : 1;
 
-          if (offsetRef.current <= -halfWidth) {
+          offsetRef.current += dir * effectiveSpeed * dt;
+
+          if (direction === 'left' && offsetRef.current <= -halfWidth) {
             offsetRef.current += halfWidth;
-          } else if (offsetRef.current >= 0) {
+          } else if (direction === 'right' && offsetRef.current >= 0) {
             offsetRef.current -= halfWidth;
           }
 
@@ -63,42 +69,35 @@ const Marquee = ({
       rafId = requestAnimationFrame(step);
     };
 
-    const initHalf = track.scrollWidth / 2;
-    if (direction === 'right' && initHalf > 0) {
-      offsetRef.current = -initHalf;
-    }
-
     rafId = requestAnimationFrame(step);
 
     return () => {
-      observer.disconnect();
+      io.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [direction, speed, getVelocity]);
-
-  // Two repeated groups inside each half so ultra-wide 1920px screens remain filled
-  const halfTrackItems = [...items, ...items];
+  }, [direction, speed, getVelocity, isTouch]);
 
   return (
     <div
       ref={containerRef}
       onMouseEnter={() => {
-        pausedRef.current = true;
+        if (!isTouch) hoveredRef.current = true;
       }}
       onMouseLeave={() => {
-        pausedRef.current = false;
+        hoveredRef.current = false;
       }}
-      className={`overflow-hidden select-none ${className}`}
+      className={`overflow-hidden w-full select-none ${className}`}
     >
-      <div ref={trackRef} className="flex w-max items-center will-change-transform">
-        {[0, 1].map((halfIdx) => (
-          <div key={halfIdx} className="flex items-center gap-4 pr-4 shrink-0">
-            {halfTrackItems.map((item, idx) => (
-              <div
-                key={`${halfIdx}-${typeof item === 'string' ? item : item.id || idx}-${idx}`}
-                className="shrink-0"
-              >
-                {renderItem(item, idx)}
+      <div ref={trackRef} className="flex w-max will-change-transform">
+        {[0, 1].map((dupIndex) => (
+          <div
+            key={dupIndex}
+            aria-hidden={dupIndex === 1}
+            className="flex shrink-0 items-center gap-4 pr-4"
+          >
+            {items.map((item, i) => (
+              <div key={`${dupIndex}-${i}`} className="shrink-0">
+                {renderItem ? renderItem(item, i) : item}
               </div>
             ))}
           </div>

@@ -1,20 +1,25 @@
 import { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useIsTouch } from './useIsTouch';
 
-const Magnetic = ({ children, className = '', strength = 0.28 }) => {
+const Magnetic = ({ children, className = '', strength = 0.26 }) => {
   const ref = useRef(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const shouldReduce = useReducedMotion();
+  const isTouch = useIsTouch();
 
   const onMove = (e) => {
-    if (shouldReduce || !ref.current) return;
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (shouldReduce || isTouch || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     setOffset({
       x: (e.clientX - (rect.left + rect.width / 2)) * strength,
       y: (e.clientY - (rect.top + rect.height / 2)) * strength,
     });
   };
+
+  if (isTouch || shouldReduce) {
+    return <div className={`inline-flex ${className}`}>{children}</div>;
+  }
 
   return (
     <motion.div
@@ -31,4 +36,3 @@ const Magnetic = ({ children, className = '', strength = 0.28 }) => {
 };
 
 export default Magnetic;
-

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import SmoothScroll from './animations/SmoothScroll';
 import Preloader from './components/Preloader';
@@ -15,15 +15,30 @@ import Education from './components/Education';
 import Certifications from './components/Certifications';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import { personalInfo } from './data/portfolioData';
 
 function App() {
   const [heroReady, setHeroReady] = useState(false);
   const handlePreloaderComplete = useCallback(() => setHeroReady(true), []);
 
+  // Tab-hidden document title update (text only, no emoji)
+  useEffect(() => {
+    const onVisibility = () => {
+      document.title = document.hidden
+        ? personalInfo.tabAwayTitle
+        : personalInfo.tabActiveTitle;
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      document.title = personalInfo.tabActiveTitle;
+    };
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScroll>
-        <div className="min-h-screen bg-[#06080D] text-white">
+        <div className="min-h-dvh bg-ink text-white">
           <Preloader onComplete={handlePreloaderComplete} />
           <CustomCursor />
           <Navbar ready={heroReady} />

@@ -5,10 +5,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Original angled/wave scroll-responsive divider (replaces static torn paper).
+ * Original scroll-responsive curved / angled SVG section separator (Obsidian Ember palette).
  */
 const AnimatedDivider = ({
-  fillColor = '#06080D',
+  fillColor = '#0A0908',
   position = 'bottom', // 'top' | 'bottom'
   variant = 'wave', // 'wave' | 'angle'
 }) => {
@@ -23,9 +23,9 @@ const AnimatedDivider = ({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { xPercent: -4 },
+        { xPercent: -3 },
         {
-          xPercent: 4,
+          xPercent: 3,
           ease: 'none',
           scrollTrigger: {
             trigger: el,
@@ -50,15 +50,15 @@ const AnimatedDivider = ({
       }`}
     >
       {variant === 'angle' ? (
-        <svg viewBox="0 0 1200 90" preserveAspectRatio="none" className="w-full h-12 md:h-20">
-          <polygon ref={pathRef} fill={fillColor} points="0,90 1200,14 1200,90" />
+        <svg viewBox="0 0 1200 90" preserveAspectRatio="none" className="w-full h-10 md:h-16">
+          <polygon ref={pathRef} fill={fillColor} points="0,90 1200,12 1200,90" />
         </svg>
       ) : (
-        <svg viewBox="0 0 1200 100" preserveAspectRatio="none" className="w-full h-12 md:h-20">
+        <svg viewBox="0 0 1200 100" preserveAspectRatio="none" className="w-full h-10 md:h-16">
           <path
             ref={pathRef}
             fill={fillColor}
-            d="M0,55 C240,105 460,5 720,48 C940,85 1090,32 1200,45 L1200,100 L0,100 Z"
+            d="M0,56 C240,104 460,8 720,48 C940,84 1090,32 1200,46 L1200,100 L0,100 Z"
           />
         </svg>
       )}
@@ -67,4 +67,3 @@ const AnimatedDivider = ({
 };
 
 export default AnimatedDivider;
-

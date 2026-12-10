@@ -7,8 +7,11 @@ import { LenisContext } from './lenisContext';
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * SmoothScroll provider integrating Lenis (lerp 0.08, smoothWheel, syncTouch false)
- * with GSAP ScrollTrigger via gsap.ticker, plus reference-counted scroll locks.
+ * SmoothScroll provider:
+ * - Lenis lerp 0.08, smoothWheel on, syncTouch off
+ * - Synced to GSAP ScrollTrigger via gsap.ticker & ScrollTrigger.update
+ * - Refreshes on fonts ready, image load, and orientationchange
+ * - Reference-counted scroll locks (also locks native overflow for touch drawers/modals)
  */
 const SmoothScroll = ({ children }) => {
   const lenisRef = useRef(null);
@@ -19,9 +22,27 @@ const SmoothScroll = ({ children }) => {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const refresh = () => {
+      ScrollTrigger.refresh();
+    };
+
+    const onOrientationChange = () => {
+      setTimeout(refresh, 160);
+    };
+
+    window.addEventListener('orientationchange', onOrientationChange);
+    window.addEventListener('load', refresh);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(refresh);
+    }
+
     if (prefersReduced) {
       ScrollTrigger.refresh();
-      return undefined;
+      return () => {
+        window.removeEventListener('orientationchange', onOrientationChange);
+        window.removeEventListener('load', refresh);
+      };
     }
 
     const lenis = new Lenis({
@@ -33,6 +54,7 @@ const SmoothScroll = ({ children }) => {
     lenisRef.current = lenis;
     if (locksRef.current.size > 0) {
       lenis.stop();
+      document.body.style.overflow = 'hidden';
     }
 
     const onScroll = ({ velocity, progress, scroll }) => {
@@ -53,14 +75,10 @@ const SmoothScroll = ({ children }) => {
     gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
 
-    const refresh = () => ScrollTrigger.refresh();
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(refresh);
-    }
-    window.addEventListener('load', refresh);
-
     return () => {
+      window.removeEventListener('orientationchange', onOrientationChange);
       window.removeEventListener('load', refresh);
+      document.body.style.overflow = '';
       lenis.off('scroll', onScroll);
       gsap.ticker.remove(onTick);
       lenis.destroy();
@@ -88,12 +106,14 @@ const SmoothScroll = ({ children }) => {
   const stop = useCallback((lockKey = 'default') => {
     locksRef.current.add(lockKey);
     lenisRef.current?.stop();
+    document.body.style.overflow = 'hidden';
   }, []);
 
   const start = useCallback((lockKey = 'default') => {
     locksRef.current.delete(lockKey);
     if (locksRef.current.size === 0) {
       lenisRef.current?.start();
+      document.body.style.overflow = '';
     }
   }, []);
 
