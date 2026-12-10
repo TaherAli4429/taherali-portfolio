@@ -195,30 +195,35 @@ export const processContent = {
   steps: [
     {
       number: "01",
+      tag: "Flow & Spec",
       title: "Understand",
       description:
         "Clarify user flows, screen states, and data requirements before writing application logic.",
     },
     {
       number: "02",
+      tag: "MVVM / MySQL",
       title: "Design",
       description:
         "Structure MVVM or MVC modules, relational MySQL schemas, and clean API payload contracts.",
     },
     {
       number: "03",
+      tag: "Dart & Widgets",
       title: "Build Flutter UI",
       description:
         "Compose responsive Dart screens using reusable widgets, smooth navigation, and predictable state.",
     },
     {
       number: "04",
+      tag: "REST & Postman",
       title: "Integrate APIs",
       description:
         "Connect mobile clients to Spring Boot / REST endpoints and validate requests using Postman.",
     },
     {
       number: "05",
+      tag: "Debug & Git",
       title: "Test & Ship",
       description:
         "Debug runtime edge cases, optimize widget performance, and collaborate cleanly via Git & GitHub.",

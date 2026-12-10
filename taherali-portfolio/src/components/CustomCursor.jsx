@@ -91,10 +91,10 @@ const CustomCursor = () => {
 
       const target = e.target;
       if (target && typeof target.closest === 'function') {
-        if (target.closest('[data-cursor="view"]')) {
-          setMode('view');
-        } else if (target.closest('a, button, input, textarea')) {
+        if (target.closest('a, button, input, textarea, [role="button"][data-cursor="link"]')) {
           setMode('link');
+        } else if (target.closest('[data-cursor="view"]')) {
+          setMode('view');
         } else {
           setMode('default');
         }
