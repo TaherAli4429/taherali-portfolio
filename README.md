@@ -2,7 +2,7 @@
 
 Personal developer portfolio for **Taherali Tharadara**, Software Engineer and Flutter Developer based in Bengaluru, India. Built with React 19, Vite 8, Tailwind CSS 4, Framer Motion, and Lenis.
 
-- **Live Portfolio:** *Pending Vercel deployment verification*
+- **Live Portfolio:** https://taherali-portfolio.vercel.app
 - **GitHub Profile:** https://github.com/TaherAli4429
 - **LinkedIn:** https://linkedin.com/in/taheralitharadara-2321442b9
 
