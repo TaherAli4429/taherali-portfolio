@@ -1,0 +1,26 @@
+# Dependencies & local installs
+node_modules/
+taherali-portfolio/node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+taherali-portfolio/dist/
+taherali-portfolio/dist-ssr/
+
+# Local environment & Vercel metadata
+.env
+.env.local
+.env.*.local
+.vercel
+taherali-portfolio/.env
+taherali-portfolio/.env.local
+taherali-portfolio/.env.*.local
+taherali-portfolio/.vercel
+
+# Logs & OS artifacts
+logs/
+*.log
+*.local
+.DS_Store
+Thumbs.db

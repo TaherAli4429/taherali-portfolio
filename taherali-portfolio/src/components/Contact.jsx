@@ -328,15 +328,15 @@ const Contact = () => {
     },
     ...(socialLinks.whatsapp
       ? [
-          {
-            key: 'whatsapp',
-            label: contactData.cardLabels.whatsapp,
-            value: contactData.cardLabels.whatsappSub,
-            href: socialLinks.whatsapp,
-            external: true,
-            icon: MessageCircle,
-          },
-        ]
+        {
+          key: 'whatsapp',
+          label: contactData.cardLabels.whatsapp,
+          value: contactData.cardLabels.whatsappSub,
+          href: socialLinks.whatsapp,
+          external: true,
+          icon: MessageCircle,
+        },
+      ]
       : []),
     {
       key: 'github',
@@ -348,15 +348,15 @@ const Contact = () => {
     },
     ...(socialLinks.linkedin
       ? [
-          {
-            key: 'linkedin',
-            label: contactData.cardLabels.linkedin,
-            value: contactData.cardLabels.linkedinSub,
-            href: socialLinks.linkedin,
-            external: true,
-            icon: LinkedInIcon,
-          },
-        ]
+        {
+          key: 'linkedin',
+          label: contactData.cardLabels.linkedin,
+          value: contactData.cardLabels.linkedinSub,
+          href: socialLinks.linkedin,
+          external: true,
+          icon: LinkedInIcon,
+        },
+      ]
       : []),
   ];
 
@@ -624,11 +624,10 @@ const Contact = () => {
                       <div className={`relative rounded-xl border transition-all duration-200 ${getFieldBoxClass('firstName')}`}>
                         <label
                           htmlFor="firstName"
-                          className={`pointer-events-none absolute left-4 transition-all duration-200 ${
-                            isFloated('firstName')
+                          className={`pointer-events-none absolute left-4 transition-all duration-200 ${isFloated('firstName')
                               ? 'top-2 text-sm text-accent-light font-semibold'
                               : 'top-4 text-base text-white/60'
-                          }`}
+                            }`}
                         >
                           {contactData.firstNameLabel} *
                         </label>
@@ -657,11 +656,10 @@ const Contact = () => {
                       <div className={`relative rounded-xl border transition-all duration-200 ${getFieldBoxClass('lastName')}`}>
                         <label
                           htmlFor="lastName"
-                          className={`pointer-events-none absolute left-4 transition-all duration-200 ${
-                            isFloated('lastName')
+                          className={`pointer-events-none absolute left-4 transition-all duration-200 ${isFloated('lastName')
                               ? 'top-2 text-sm text-accent-light font-semibold'
                               : 'top-4 text-base text-white/60'
-                          }`}
+                            }`}
                         >
                           {contactData.lastNameLabel}
                         </label>
@@ -689,11 +687,10 @@ const Contact = () => {
                     <div className={`relative rounded-xl border transition-all duration-200 ${getFieldBoxClass('email')}`}>
                       <label
                         htmlFor="email"
-                        className={`pointer-events-none absolute left-4 transition-all duration-200 ${
-                          isFloated('email')
+                        className={`pointer-events-none absolute left-4 transition-all duration-200 ${isFloated('email')
                             ? 'top-2 text-sm text-accent-light font-semibold'
                             : 'top-4 text-base text-white/60'
-                        }`}
+                          }`}
                       >
                         {contactData.emailLabel} *
                       </label>
@@ -728,11 +725,10 @@ const Contact = () => {
                     <div className={`relative rounded-xl border transition-all duration-200 ${getFieldBoxClass('message')}`}>
                       <label
                         htmlFor="message"
-                        className={`pointer-events-none absolute left-4 transition-all duration-200 ${
-                          isFloated('message')
+                        className={`pointer-events-none absolute left-4 transition-all duration-200 ${isFloated('message')
                             ? 'top-2 text-sm text-accent-light font-semibold'
                             : 'top-4 text-base text-white/60'
-                        }`}
+                          }`}
                       >
                         {contactData.messageLabel} *
                       </label>
@@ -789,11 +785,10 @@ const Contact = () => {
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       role="status"
-                      className={`px-4 py-3 rounded-xl border text-sm font-semibold flex items-center gap-2.5 [overflow-wrap:anywhere] ${
-                        status === 'success'
+                      className={`px-4 py-3 rounded-xl border text-sm font-semibold flex items-center gap-2.5 [overflow-wrap:anywhere] ${status === 'success'
                           ? 'bg-accent/15 border-accent text-accent-light'
                           : 'bg-rose-500/10 border-rose-400/50 text-rose-300'
-                      }`}
+                        }`}
                     >
                       {status === 'success' && (
                         <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
