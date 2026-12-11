@@ -88,6 +88,62 @@ textarea {
   }
 }
 
+@keyframes contactKeywordFlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.contact-keyword-text {
+  background: linear-gradient(
+    90deg,
+    #7EE7D3 0%,
+    #12A58C 28%,
+    #FFFFFF 52%,
+    #7EE7D3 78%,
+    #12A58C 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: contactKeywordFlow 6s ease-in-out infinite;
+}
+
+@keyframes contactWaveDriftA {
+  0%,
+  100% {
+    transform: translate3d(-3%, 0, 0);
+  }
+  50% {
+    transform: translate3d(3%, 0, 0);
+  }
+}
+
+@keyframes contactWaveDriftB {
+  0%,
+  100% {
+    transform: translate3d(3%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-3%, 0, 0);
+  }
+}
+
+.contact-wave-a {
+  animation: contactWaveDriftA 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.contact-wave-b {
+  animation: contactWaveDriftB 15s ease-in-out infinite;
+  will-change: transform;
+}
+
 @keyframes contactBlobMorph {
   0%,
   100% {
@@ -118,34 +174,34 @@ textarea {
   }
 }
 
-.contact-glow-border {
-  position: relative;
-  overflow: hidden;
+/* Clipped inner track guarantees 0 scrollWidth overflow on outer form card */
+.contact-border-track {
+  position: absolute;
+  inset: 0;
   border-radius: 1.5rem;
-  padding: 1.5px;
-  background: rgba(126, 231, 211, 0.18);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.contact-glow-border::before {
-  content: '';
+.contact-border-beam {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 180%;
-  height: 180%;
+  width: 170%;
+  aspect-ratio: 1 / 1;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(18, 165, 140, 0.75) 55deg,
-    rgba(126, 231, 211, 0.9) 85deg,
-    transparent 130deg,
-    transparent 230deg,
-    rgba(18, 165, 140, 0.55) 285deg,
+    rgba(18, 165, 140, 0.85) 50deg,
+    rgba(126, 231, 211, 0.95) 85deg,
+    transparent 125deg,
+    transparent 210deg,
+    rgba(18, 165, 140, 0.6) 275deg,
     transparent 360deg
   );
-  animation: contactBorderSpin 11s linear infinite;
-  pointer-events: none;
-  z-index: 0;
+  animation: contactBorderSpin 9.5s linear infinite;
+  will-change: transform;
 }
 
 .liquid-hover-btn {
@@ -156,12 +212,12 @@ textarea {
 
 .liquid-hover-wave {
   position: absolute;
-  left: -12%;
-  right: -12%;
-  bottom: -12%;
-  height: 140%;
+  left: -8%;
+  right: -8%;
+  top: 0;
+  bottom: -4px;
   border-radius: 42% 46% 0 0;
-  transform: translate3d(0, 102%, 0);
+  transform: translate3d(0, 115%, 0);
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   z-index: 0;
@@ -175,10 +231,18 @@ textarea {
 
 @media (prefers-reduced-motion: reduce) {
   .contact-blob,
-  .contact-glow-border::before,
+  .contact-border-beam,
+  .contact-keyword-text,
+  .contact-wave-a,
+  .contact-wave-b,
   .liquid-hover-wave {
     animation: none !important;
     transition: none !important;
+  }
+
+  .contact-keyword-text {
+    color: #7EE7D3;
+    background: none;
   }
 
   *,

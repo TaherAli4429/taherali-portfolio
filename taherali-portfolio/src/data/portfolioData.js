@@ -323,14 +323,17 @@ export const certificatesData = {
 // Contact Data
 export const contactData = {
   availabilityBadge: "Open to software roles",
-  heading: "Let's build something great.",
+  headingPrefix: "Let's work ",
+  headingKeyword: "together",
   subtitle:
-    "Looking for a Flutter developer or software engineer in Bengaluru or remote? Reach out directly via email, phone, or the message form.",
-  localTimeLabel: "Bengaluru Local Time",
+    "Looking for a Flutter developer or software engineer in Bengaluru or remote? Reach out via any channel or send a message below.",
+  locationLabel: "Location",
+  locationValue: "Bengaluru, India",
+  localTimeLabel: "Local Time",
   copyLabel: "Copy",
   copiedLabel: "Copied!",
   responseNote:
-    "Messages go straight to my inbox. I typically respond within 24 hours.",
+    "Your message routes directly to my inbox. I typically respond within 24 hours.",
   cardLabels: {
     email: "Email",
     call: "Call",
@@ -350,7 +353,7 @@ export const contactData = {
   sendingLabel: "Sending...",
   sentLabel: "Message Sent!",
   draftOpenedLabel: "Email Draft Opened",
-  errorFailedLabel: "Delivery failed — please email me directly using the card on the left.",
+  errorFailedLabel: "Delivery failed — please email me directly using the Email card.",
   fieldErrors: {
     firstNameRequired: "Please enter your first name.",
     emailRequired: "Please enter your email address.",
