@@ -3,7 +3,11 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Award, ExternalLink, X } from 'lucide-react';
 import { certificatesData } from '../data/portfolioData';
 import { useScrollLock } from '../context/scrollLock';
-import { LineReveal, TiltSpotlightCard } from '../animations/MotionPrimitives';
+import {
+  AnimatedText,
+  FadeParagraph,
+  TiltSpotlightCard,
+} from '../animations/MotionPrimitives';
 
 const Certificates = () => {
   const [activeCert, setActiveCert] = useState(null);
@@ -43,14 +47,18 @@ const Certificates = () => {
 
       <div className="max-w-6xl mx-auto relative z-20">
         <div className="mb-14 text-center">
-          <LineReveal>
-            <h2 className="text-4xl md:text-5xl font-black text-ink mb-4 tracking-tight uppercase">
-              {certificatesData.heading}
-            </h2>
-          </LineReveal>
-          <p className="text-ink text-base md:text-lg font-bold max-w-lg mx-auto">
+          <AnimatedText
+            as="h2"
+            text={certificatesData.heading}
+            mode="letter"
+            className="text-4xl md:text-5xl font-black text-ink mb-4 tracking-tight uppercase"
+          />
+          <FadeParagraph
+            delay={0.1}
+            className="text-ink text-base md:text-lg font-bold max-w-lg mx-auto"
+          >
             {certificatesData.subtitle}
-          </p>
+          </FadeParagraph>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -74,9 +82,16 @@ const Certificates = () => {
                       {cert.issuer}
                     </span>
                   </div>
-                  <h3 className="text-white text-xl font-black mb-2">{cert.name}</h3>
+                  <AnimatedText
+                    as="h3"
+                    text={cert.name}
+                    mode="word"
+                    className="text-white text-xl font-black mb-2"
+                  />
                   {cert.desc && (
-                    <p className="text-white/70 text-sm leading-relaxed">{cert.desc}</p>
+                    <FadeParagraph className="text-white/70 text-sm leading-relaxed">
+                      {cert.desc}
+                    </FadeParagraph>
                   )}
                 </div>
 

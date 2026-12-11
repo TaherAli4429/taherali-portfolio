@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { projectsData, socialLinks } from '../data/portfolioData';
-import { LineReveal, TiltSpotlightCard } from '../animations/MotionPrimitives';
+import {
+  AnimatedText,
+  FadeParagraph,
+  TiltSpotlightCard,
+} from '../animations/MotionPrimitives';
 import { useIsTouch } from '../animations/useIsTouch';
 
 const GitHubIcon = () => (
@@ -81,15 +85,18 @@ const StickyProjectCard = ({ project, index }) => {
           <span className="text-3xl sm:text-5xl font-black text-white/15 font-mono select-none shrink-0">
             {project.number}
           </span>
-          <h3 className="text-xl sm:text-3xl font-black text-white tracking-tight break-words min-w-0">
-            {project.title}
-          </h3>
+          <AnimatedText
+            as="h3"
+            text={project.title}
+            mode="word"
+            className="text-xl sm:text-3xl font-black text-white tracking-tight break-words min-w-0"
+          />
         </div>
 
         {/* Description */}
-        <p className="text-white/75 text-sm sm:text-base leading-relaxed mb-6 max-w-2xl font-medium">
+        <FadeParagraph className="text-white/75 text-sm sm:text-base leading-relaxed mb-6 max-w-2xl font-medium">
           {project.description}
-        </p>
+        </FadeParagraph>
 
         {/* Tech Tags */}
         <div className="flex flex-wrap gap-2 mb-7">
@@ -147,8 +154,6 @@ const StickyProjectCard = ({ project, index }) => {
 };
 
 const Projects = () => {
-  const shouldReduce = useReducedMotion();
-
   return (
     <section
       id="projects"
@@ -160,20 +165,19 @@ const Projects = () => {
           <div className="inline-block border border-white/20 rounded-full px-5 py-1.5 text-xs font-mono uppercase tracking-widest text-accent-light font-bold mb-6 bg-white/5">
             {projectsData.badge}
           </div>
-          <LineReveal>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-[1.1] mb-5 tracking-tight">
-              {projectsData.headingLine1} <br className="hidden md:block" />
-              {projectsData.headingLine2}
-            </h2>
-          </LineReveal>
-          <motion.p
-            initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+          <AnimatedText
+            as="h2"
+            text={`${projectsData.headingLine1}\n${projectsData.headingLine2}`}
+            mode="letter"
+            lineBreakClassName="hidden md:block"
+            className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-[1.1] mb-5 tracking-tight"
+          />
+          <FadeParagraph
+            delay={0.12}
             className="text-white/65 text-base md:text-lg max-w-xl font-medium leading-relaxed"
           >
             {projectsData.subtitle}
-          </motion.p>
+          </FadeParagraph>
         </div>
 
         {/* Sticky Stacking Cards (Simplified cleanly on mobile/short screens) */}

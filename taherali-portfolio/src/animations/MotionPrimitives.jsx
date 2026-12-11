@@ -6,6 +6,167 @@ import { useIsTouch } from './useIsTouch';
 const EASE = [0.22, 1, 0.36, 1];
 
 /**
+ * Reusable masked letter-by-letter or faster word-by-word rising text reveal.
+ * Caps total stagger budget automatically so every heading completes within <= 1s,
+ * preserves gradient spans without mid-word breaks, and keeps aria-label accessible.
+ */
+export const AnimatedText = ({
+  as: Tag = 'h2',
+  text = '',
+  mode = 'letter',
+  gradientText = '',
+  gradientClassName = 'contact-keyword-text',
+  reducedGradientClassName = 'text-accent-light',
+  className = '',
+  style,
+  delay = 0,
+  duration,
+  inView = true,
+  animateNow = true,
+  lineBreakClassName = '',
+  noWrap = false,
+}) => {
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { once: true, amount: 0.12 });
+  const shouldReduce = useReducedMotion();
+
+  const cleanAriaLabel = text.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+  const active = inView ? isInView : animateNow;
+
+  const lines = text.split('\n');
+  const isLetter = mode === 'letter';
+  const itemDur = duration ?? (isLetter ? 0.44 : 0.35);
+  const maxEnd = 0.94;
+  const budget = Math.max(0.12, maxEnd - delay - itemDur);
+
+  const tokens = [];
+  let runningTotal = 0;
+
+  lines.forEach((line, lIdx) => {
+    const words = line.trim().split(/\s+/).filter(Boolean);
+    words.forEach((word, wIdx) => {
+      const bareWord = word.replace(/[.,!?;:]+$/g, '');
+      const isGrad =
+        Boolean(gradientText) &&
+        (word.toLowerCase() === gradientText.toLowerCase() ||
+          bareWord.toLowerCase() === gradientText.toLowerCase());
+      const parts = isLetter ? word.split('') : [word];
+      const startIndex = runningTotal;
+      runningTotal += parts.length;
+      tokens.push({
+        type: 'word',
+        word,
+        parts,
+        isGrad,
+        startIndex,
+        hasSpaceAfter: wIdx < words.length - 1,
+      });
+    });
+    if (lIdx < lines.length - 1) {
+      tokens.push({ type: 'break', key: `br-${lIdx}` });
+    }
+  });
+
+  const step =
+    runningTotal > 1
+      ? Math.min(isLetter ? 0.024 : 0.04, Math.max(0.008, budget / (runningTotal - 1)))
+      : 0;
+
+  return (
+    <Tag
+      ref={containerRef}
+      aria-label={cleanAriaLabel}
+      style={style}
+      className={`${noWrap ? 'whitespace-nowrap' : ''} [overflow-wrap:anywhere] ${className}`}
+    >
+      {tokens.map((tok, tIdx) => {
+        if (tok.type === 'break') {
+          return <br key={tok.key} className={lineBreakClassName} />;
+        }
+
+        return (
+          <span
+            key={`w-${tIdx}-${tok.word}`}
+            className={`inline-block whitespace-nowrap ${
+              tok.hasSpaceAfter ? 'mr-[0.26em]' : ''
+            }`}
+          >
+            {tok.parts.map((part, pIdx) => {
+              const globalIdx = tok.startIndex + pIdx;
+
+              if (shouldReduce) {
+                return (
+                  <span
+                    key={pIdx}
+                    className={tok.isGrad ? reducedGradientClassName : undefined}
+                  >
+                    {part}
+                  </span>
+                );
+              }
+
+              return (
+                <span
+                  key={pIdx}
+                  className="inline-block overflow-hidden align-bottom pb-[0.14em] -mb-[0.14em]"
+                >
+                  <motion.span
+                    aria-hidden="true"
+                    className={`inline-block ${tok.isGrad ? gradientClassName : ''}`}
+                    initial={{ y: '110%', opacity: 0 }}
+                    animate={active ? { y: '0%', opacity: 1 } : { y: '110%', opacity: 0 }}
+                    transition={{
+                      duration: itemDur,
+                      delay: delay + globalIdx * step,
+                      ease: EASE,
+                    }}
+                  >
+                    {part}
+                  </motion.span>
+                </span>
+              );
+            })}
+          </span>
+        );
+      })}
+    </Tag>
+  );
+};
+
+/**
+ * Simple block fade-up for readable body paragraphs (no letter/word gymnastics).
+ */
+export const FadeParagraph = ({
+  as: Tag = 'p',
+  children,
+  className = '',
+  delay = 0,
+  inView = true,
+  animateNow = true,
+}) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.15 });
+  const shouldReduce = useReducedMotion();
+
+  if (shouldReduce) {
+    return <Tag className={className}>{children}</Tag>;
+  }
+
+  const active = inView ? isInView : animateNow;
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 14 }}
+      animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+      transition={{ duration: 0.5, delay, ease: EASE }}
+    >
+      <Tag className={className}>{children}</Tag>
+    </motion.div>
+  );
+};
+
+/**
  * Masked word-by-word heading reveal observing an outer non-translated container
  * so children starting at y: 100% inside overflow-hidden always trigger reliably.
  */

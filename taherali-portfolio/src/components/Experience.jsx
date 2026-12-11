@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { motion, useScroll, useReducedMotion } from 'framer-motion';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { experienceData } from '../data/portfolioData';
-import { LineReveal } from '../animations/MotionPrimitives';
+import { AnimatedText, FadeParagraph } from '../animations/MotionPrimitives';
 
 const Experience = () => {
   const timelineRef = useRef(null);
@@ -27,14 +27,18 @@ const Experience = () => {
       <div className="max-w-5xl mx-auto relative z-20">
         {/* Header (Dark ink #04110F text on solid teal bg-accent) */}
         <div className="mb-14 md:mb-16 text-center">
-          <LineReveal>
-            <h2 className="text-4xl md:text-5xl font-black text-ink mb-4 tracking-tight uppercase">
-              {experienceData.heading}
-            </h2>
-          </LineReveal>
-          <p className="text-ink text-base md:text-lg font-bold max-w-xl mx-auto">
+          <AnimatedText
+            as="h2"
+            text={experienceData.heading}
+            mode="letter"
+            className="text-4xl md:text-5xl font-black text-ink mb-4 tracking-tight uppercase"
+          />
+          <FadeParagraph
+            delay={0.1}
+            className="text-ink text-base md:text-lg font-bold max-w-xl mx-auto"
+          >
             {experienceData.subtitle}
-          </p>
+          </FadeParagraph>
         </div>
 
         {/* Scroll-Drawn Timeline + Experience Card */}
@@ -73,12 +77,19 @@ const Experience = () => {
                       <span className="text-accent-light text-xs font-mono font-bold tracking-widest uppercase block mb-2">
                         {exp.duration}
                       </span>
-                      <h3 className="text-white text-2xl sm:text-3xl font-black mb-1 tracking-tight">
-                        {exp.role}
-                      </h3>
-                      <p className="text-accent text-base sm:text-lg font-black tracking-wide mb-4 uppercase">
-                        {exp.organization}
-                      </p>
+                      <AnimatedText
+                        as="h3"
+                        text={exp.role}
+                        mode="word"
+                        className="text-white text-2xl sm:text-3xl font-black mb-1 tracking-tight"
+                      />
+                      <AnimatedText
+                        as="p"
+                        text={exp.organization}
+                        mode="word"
+                        delay={0.05}
+                        className="text-accent text-base sm:text-lg font-black tracking-wide mb-4 uppercase"
+                      />
                       <p className="text-white/70 text-sm font-medium mb-6 inline-flex items-center gap-1.5">
                         <MapPin className="w-4 h-4 text-accent-light shrink-0" aria-hidden="true" />
                         <span>{exp.location}</span>

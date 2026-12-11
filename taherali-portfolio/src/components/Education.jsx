@@ -2,7 +2,11 @@ import { useRef } from 'react';
 import { motion, useScroll, useReducedMotion } from 'framer-motion';
 import { GraduationCap, MapPin } from 'lucide-react';
 import { educationData } from '../data/portfolioData';
-import { LineReveal, TiltSpotlightCard } from '../animations/MotionPrimitives';
+import {
+  AnimatedText,
+  FadeParagraph,
+  TiltSpotlightCard,
+} from '../animations/MotionPrimitives';
 
 const Education = () => {
   const timelineRef = useRef(null);
@@ -29,14 +33,18 @@ const Education = () => {
           <div className="inline-block border border-white/20 rounded-full px-5 py-1.5 text-xs font-mono uppercase tracking-widest text-accent-light font-bold mb-6 bg-white/5">
             {educationData.badge}
           </div>
-          <LineReveal>
-            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-4 uppercase">
-              {educationData.heading}
-            </h2>
-          </LineReveal>
-          <p className="text-white/65 text-base md:text-lg max-w-lg mx-auto font-medium">
+          <AnimatedText
+            as="h2"
+            text={educationData.heading}
+            mode="letter"
+            className="text-4xl md:text-5xl font-black text-white tracking-tight mb-4 uppercase"
+          />
+          <FadeParagraph
+            delay={0.1}
+            className="text-white/65 text-base md:text-lg max-w-lg mx-auto font-medium"
+          >
             {educationData.subtitle}
-          </p>
+          </FadeParagraph>
         </div>
 
         {/* Scroll-Drawn Timeline */}
@@ -71,12 +79,15 @@ const Education = () => {
                       <span className="text-accent-light text-xs font-mono font-bold tracking-widest uppercase block mb-2">
                         {edu.duration}
                       </span>
-                      <h3 className="text-white text-2xl md:text-3xl font-black mb-2 tracking-tight">
-                        {edu.degree}
-                      </h3>
+                      <AnimatedText
+                        as="h3"
+                        text={edu.degree}
+                        mode="word"
+                        className="text-white text-2xl md:text-3xl font-black mb-2 tracking-tight"
+                      />
                       <p className="text-white/90 text-base sm:text-lg font-bold tracking-wide uppercase mb-3 inline-flex items-center gap-2">
                         <GraduationCap className="w-5 h-5 text-accent shrink-0" aria-hidden="true" />
-                        <span>{edu.institution}</span>
+                        <AnimatedText as="span" text={edu.institution} mode="word" delay={0.05} />
                       </p>
                       <p className="text-white/60 text-sm font-medium flex items-center gap-1.5">
                         <MapPin className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />

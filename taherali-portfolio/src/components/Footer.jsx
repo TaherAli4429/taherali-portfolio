@@ -1,13 +1,9 @@
-import { useRef } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { useLenis } from 'lenis/react';
 import { footerData, personalInfo, socialLinks } from '../data/portfolioData';
+import { AnimatedText } from '../animations/MotionPrimitives';
 
 const Footer = () => {
   const lenis = useLenis();
-  const shouldReduce = useReducedMotion();
-  const wordmarkRef = useRef(null);
-  const wordmarkInView = useInView(wordmarkRef, { once: true, amount: 0.1 });
 
   const handleAnchor = (e, id) => {
     e.preventDefault();
@@ -19,8 +15,6 @@ const Footer = () => {
       target.scrollIntoView({ behavior: 'smooth' });
     }
   };
-
-  const letters = footerData.giantName.split('');
 
   return (
     <footer className="bg-[#111111] text-white/80 pt-16 pb-[max(7.5rem,calc(env(safe-area-inset-bottom)+5.5rem))] lg:pb-14 px-5 sm:px-8 md:px-12 lg:pl-24 w-full font-mono text-xs tracking-wider flex flex-col justify-between min-h-[46svh] border-t border-white/10">
@@ -49,37 +43,15 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* Giant Lowercase Wordmark (Letter-by-Letter Rise, fits 360px -> 1440px cleanly) */}
-      <div
-        ref={wordmarkRef}
-        className="w-full flex justify-center items-center py-12 md:py-16 overflow-hidden"
-      >
-        <h2
-          aria-label={personalInfo.name}
-          className="text-[clamp(1.7rem,7.8vw,7.4rem)] leading-[1.02] font-sans font-extrabold tracking-tighter lowercase select-none text-white whitespace-nowrap text-center pb-1"
-        >
-          {letters.map((char, idx) => (
-            <span key={`${char}-${idx}`} className="inline-block overflow-hidden align-bottom">
-              <motion.span
-                aria-hidden="true"
-                initial={shouldReduce ? false : { y: '108%', opacity: 0 }}
-                animate={
-                  shouldReduce || wordmarkInView
-                    ? { y: '0%', opacity: 1 }
-                    : { y: '108%', opacity: 0 }
-                }
-                transition={{
-                  duration: 0.55,
-                  delay: shouldReduce ? 0 : idx * 0.024,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="inline-block"
-              >
-                {char === ' ' ? '\u00A0' : char}
-              </motion.span>
-            </span>
-          ))}
-        </h2>
+      {/* Giant Lowercase Wordmark (Unified AnimatedText letter rise, fits 360px -> 1920px cleanly) */}
+      <div className="w-full flex justify-center items-center py-12 md:py-16 overflow-hidden">
+        <AnimatedText
+          as="h2"
+          text={footerData.giantName}
+          mode="letter"
+          noWrap
+          className="text-[clamp(1.7rem,7.8vw,7.4rem)] leading-[1.02] font-sans font-extrabold tracking-tighter lowercase select-none text-white text-center pb-1"
+        />
       </div>
 
       {/* Bottom Row */}

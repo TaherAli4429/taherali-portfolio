@@ -1,5 +1,10 @@
 import { technicalSkills } from '../data/portfolioData';
-import { LineReveal, TiltSpotlightCard, VelocityMarquee } from '../animations/MotionPrimitives';
+import {
+  AnimatedText,
+  FadeParagraph,
+  TiltSpotlightCard,
+  VelocityMarquee,
+} from '../animations/MotionPrimitives';
 
 const TechnicalSkills = () => {
   return (
@@ -23,14 +28,18 @@ const TechnicalSkills = () => {
           <div className="inline-block border border-white/20 rounded-full px-5 py-1.5 text-xs font-mono text-accent-light font-bold mb-6 bg-white/5 uppercase tracking-widest">
             {technicalSkills.badge}
           </div>
-          <LineReveal>
-            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-4 uppercase">
-              {technicalSkills.heading}
-            </h2>
-          </LineReveal>
-          <p className="text-white/65 text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
+          <AnimatedText
+            as="h2"
+            text={technicalSkills.heading}
+            mode="letter"
+            className="text-4xl md:text-5xl font-black text-white tracking-tight mb-4 uppercase"
+          />
+          <FadeParagraph
+            delay={0.1}
+            className="text-white/65 text-base md:text-lg max-w-2xl mx-auto leading-relaxed"
+          >
             {technicalSkills.subtitle}
-          </p>
+          </FadeParagraph>
         </div>
 
         {/* Opposing Velocity-Reactive Marquees */}
@@ -65,9 +74,12 @@ const TechnicalSkills = () => {
               delay={index * 0.06}
               className="bg-white/[0.04] border border-white/12 rounded-3xl p-7 hover:border-accent/45 transition-colors duration-300"
             >
-              <h3 className="text-white text-lg sm:text-xl font-black tracking-tight mb-5 pb-3 border-b border-white/10 uppercase">
-                {category.title}
-              </h3>
+              <AnimatedText
+                as="h3"
+                text={category.title}
+                mode="word"
+                className="text-white text-lg sm:text-xl font-black tracking-tight mb-5 pb-3 border-b border-white/10 uppercase"
+              />
               <div className="flex flex-wrap gap-2.5">
                 {category.skills.map((skill) => (
                   <span

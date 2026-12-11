@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import taherCutout from '../assets/taher-cutout.webp';
 import { aboutContent, personalInfo } from '../data/portfolioData';
-import { LineReveal } from '../animations/MotionPrimitives';
+import { AnimatedText, FadeParagraph } from '../animations/MotionPrimitives';
 import { useIsTouch } from '../animations/useIsTouch';
 
 // High-craft inline brand SVGs (Flutter, Dart, Java, Python, Spring Boot)
@@ -183,21 +183,19 @@ const About = ({ landed = false }) => {
 
         {/* Right Side: Bio Content (Ink text on Teal solid background per spec) */}
         <div className="flex-1 mt-4 md:mt-0 relative z-20">
-          <LineReveal>
-            <h2 className="text-4xl md:text-5xl font-black text-ink mb-5 tracking-tight">
-              {aboutContent.heading}
-            </h2>
-          </LineReveal>
+          <AnimatedText
+            as="h2"
+            text={aboutContent.heading}
+            mode="letter"
+            className="text-4xl md:text-5xl font-black text-ink mb-5 tracking-tight"
+          />
 
-          <motion.p
-            initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.6 }}
+          <FadeParagraph
+            delay={0.1}
             className="text-base sm:text-lg font-bold mb-8 leading-relaxed max-w-3xl text-ink"
           >
             {aboutContent.bio}
-          </motion.p>
+          </FadeParagraph>
 
           {/* Interests Strip */}
           <div className="mb-10">

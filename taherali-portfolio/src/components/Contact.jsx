@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
   Check,
@@ -18,7 +18,7 @@ import {
   personalInfo,
   socialLinks,
 } from '../data/portfolioData';
-import { Magnetic } from '../animations/MotionPrimitives';
+import { AnimatedText, FadeParagraph, Magnetic } from '../animations/MotionPrimitives';
 import { useIsTouch } from '../animations/useIsTouch';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -52,81 +52,6 @@ function getBengaluruTime() {
     return '--:--';
   }
 }
-
-/**
- * Centered heading with letter-by-letter vertical reveal and flowing gradient through keyword.
- */
-const AnimatedContactHeading = ({ prefix, keyword }) => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.2 });
-  const shouldReduce = useReducedMotion();
-
-  const prefixWords = prefix.trim().split(' ');
-  let letterIdx = 0;
-
-  return (
-    <h2
-      ref={ref}
-      aria-label={`${prefix}${keyword}`}
-      className="font-black tracking-tight leading-[1.12] text-white text-center mx-auto max-w-4xl [overflow-wrap:anywhere]"
-      style={{ fontSize: 'clamp(2.25rem, 6vw, 4.5rem)' }}
-    >
-      {prefixWords.map((word, wIdx) => (
-        <span key={`pw-${wIdx}`} className="inline-block whitespace-nowrap mr-[0.26em]">
-          {word.split('').map((ch) => {
-            const idx = letterIdx++;
-            if (shouldReduce) return <span key={idx}>{ch}</span>;
-            return (
-              <span
-                key={idx}
-                className="inline-block overflow-hidden align-bottom pb-[0.14em] -mb-[0.14em]"
-              >
-                <motion.span
-                  aria-hidden="true"
-                  className="inline-block"
-                  initial={{ y: '110%', opacity: 0 }}
-                  animate={inView ? { y: '0%', opacity: 1 } : { y: '110%', opacity: 0 }}
-                  transition={{ duration: 0.52, delay: idx * 0.025, ease: EASE }}
-                >
-                  {ch}
-                </motion.span>
-              </span>
-            );
-          })}
-        </span>
-      ))}
-
-      <span className="inline-block whitespace-nowrap">
-        {keyword.split('').map((ch) => {
-          const idx = letterIdx++;
-          if (shouldReduce) {
-            return (
-              <span key={idx} className="text-accent-light">
-                {ch}
-              </span>
-            );
-          }
-          return (
-            <span
-              key={idx}
-              className="inline-block overflow-hidden align-bottom pb-[0.14em] -mb-[0.14em]"
-            >
-              <motion.span
-                aria-hidden="true"
-                className="inline-block contact-keyword-text"
-                initial={{ y: '110%', opacity: 0 }}
-                animate={inView ? { y: '0%', opacity: 1 } : { y: '110%', opacity: 0 }}
-                transition={{ duration: 0.55, delay: idx * 0.025, ease: EASE }}
-              >
-                {ch}
-              </motion.span>
-            </span>
-          );
-        })}
-      </span>
-    </h2>
-  );
-};
 
 /**
  * Bento card with staggered left entry, plus desktop-only 3D tilt, cursor spotlight,
@@ -536,14 +461,23 @@ const Contact = () => {
             <span>{contactData.availabilityBadge}</span>
           </span>
 
-          <AnimatedContactHeading
-            prefix={contactData.headingPrefix}
-            keyword={contactData.headingKeyword}
+          <AnimatedText
+            as="h2"
+            text={`${contactData.headingPrefix}${contactData.headingKeyword}`}
+            mode="letter"
+            gradientText={contactData.headingKeyword}
+            gradientClassName="contact-keyword-text"
+            reducedGradientClassName="text-accent-light"
+            style={{ fontSize: 'clamp(2.25rem, 6vw, 4.5rem)' }}
+            className="font-black tracking-tight leading-[1.12] text-white text-center mx-auto max-w-4xl"
           />
 
-          <p className="text-white/75 text-sm sm:text-base max-w-xl mx-auto mt-4 leading-relaxed [overflow-wrap:anywhere]">
+          <FadeParagraph
+            delay={0.12}
+            className="text-white/75 text-sm sm:text-base max-w-xl mx-auto mt-4 leading-relaxed [overflow-wrap:anywhere]"
+          >
             {contactData.subtitle}
-          </p>
+          </FadeParagraph>
         </div>
 
         {/* Two Columns on Desktop, Stacked on Mobile */}

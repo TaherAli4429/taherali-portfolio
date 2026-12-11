@@ -4,7 +4,7 @@ import { useLenis } from 'lenis/react';
 import { Download } from 'lucide-react';
 import taherCutout from '../assets/taher-cutout.webp';
 import { heroContent, personalInfo } from '../data/portfolioData';
-import { Magnetic, WordReveal } from '../animations/MotionPrimitives';
+import { AnimatedText, FadeParagraph, Magnetic } from '../animations/MotionPrimitives';
 
 const Hero = ({ ready = true }) => {
   const sectionRef = useRef(null);
@@ -118,32 +118,34 @@ const Hero = ({ ready = true }) => {
         {/* Bottom Text + Actions + Optional Video Reel Toggle */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 w-full">
           <div className="flex flex-col items-start text-left max-w-2xl w-full">
-            <motion.span
-              initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 12 }}
-              animate={ready ? { opacity: 1, y: 0 } : undefined}
-              transition={{ duration: 0.5, delay: 0.05 }}
-              className="font-mono text-xs uppercase tracking-[0.2em] text-accent-light mb-3"
-            >
-              {heroContent.titleHighlight}
-            </motion.span>
+            <AnimatedText
+              as="span"
+              text={heroContent.titleHighlight}
+              mode="word"
+              inView={false}
+              animateNow={ready}
+              delay={0.04}
+              className="font-mono text-xs uppercase tracking-[0.2em] text-accent-light mb-3 block"
+            />
 
-            <h1 className="text-white text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-4 tracking-tight leading-[1.1]">
-              <WordReveal
-                text={heroContent.greeting}
-                inView={false}
-                animateNow={ready}
-                delay={0.1}
-              />
-            </h1>
+            <AnimatedText
+              as="h1"
+              text={heroContent.greeting}
+              mode="letter"
+              inView={false}
+              animateNow={ready}
+              delay={0.08}
+              className="text-white text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-4 tracking-tight leading-[1.1]"
+            />
 
-            <motion.p
-              initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 16 }}
-              animate={ready ? { opacity: 1, y: 0 } : undefined}
-              transition={{ duration: 0.55, delay: 0.35 }}
+            <FadeParagraph
+              inView={false}
+              animateNow={ready}
+              delay={0.28}
               className="text-white/80 text-sm sm:text-base md:text-lg font-medium mb-7 max-w-xl leading-relaxed"
             >
               {heroContent.subtitle}
-            </motion.p>
+            </FadeParagraph>
 
             {/* CTA Buttons (all >= 44px height) */}
             <motion.div
