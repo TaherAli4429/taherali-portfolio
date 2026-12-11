@@ -88,7 +88,99 @@ textarea {
   }
 }
 
+@keyframes contactBlobMorph {
+  0%,
+  100% {
+    border-radius: 58% 42% 61% 39% / 44% 56% 44% 56%;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    border-radius: 42% 58% 39% 61% / 58% 36% 64% 42%;
+    transform: translate3d(14px, -16px, 0) scale(1.05) rotate(8deg);
+  }
+  66% {
+    border-radius: 64% 36% 52% 48% / 38% 62% 38% 62%;
+    transform: translate3d(-10px, 12px, 0) scale(0.96) rotate(-6deg);
+  }
+}
+
+.contact-blob {
+  animation: contactBlobMorph 16s ease-in-out infinite;
+  will-change: transform, border-radius;
+}
+
+@keyframes contactBorderSpin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.contact-glow-border {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  padding: 1.5px;
+  background: rgba(126, 231, 211, 0.18);
+}
+
+.contact-glow-border::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 180%;
+  height: 180%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(18, 165, 140, 0.75) 55deg,
+    rgba(126, 231, 211, 0.9) 85deg,
+    transparent 130deg,
+    transparent 230deg,
+    rgba(18, 165, 140, 0.55) 285deg,
+    transparent 360deg
+  );
+  animation: contactBorderSpin 11s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.liquid-hover-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.liquid-hover-wave {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -12%;
+  height: 140%;
+  border-radius: 42% 46% 0 0;
+  transform: translate3d(0, 102%, 0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .liquid-hover-btn:hover:not(:disabled) .liquid-hover-wave {
+    transform: translate3d(0, 0%, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .contact-blob,
+  .contact-glow-border::before,
+  .liquid-hover-wave {
+    animation: none !important;
+    transition: none !important;
+  }
+
   *,
   *::before,
   *::after {

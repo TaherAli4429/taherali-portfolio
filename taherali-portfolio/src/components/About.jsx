@@ -64,9 +64,11 @@ const TechLogo = ({ name }) => {
   );
 };
 
-const About = () => {
+const About = ({ landed = false }) => {
   const isTouch = useIsTouch();
   const shouldReduce = useReducedMotion();
+
+  const cardActive = shouldReduce ? true : landed;
 
   return (
     <section
@@ -74,69 +76,109 @@ const About = () => {
       className="bg-accent pt-20 pb-36 md:pt-24 md:pb-44 px-5 sm:px-8 md:px-12 lg:pl-24 w-full relative overflow-hidden"
     >
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-14 lg:gap-16 items-start">
-        {/* Left Side: Drop-bounce -> Gentle Pendulum ID Card (Draggable on Desktop Only) */}
+        {/* Left Side: Scrub-Target ID Card (Bounces on land -> Pendulum swing + Desktop drag) */}
         <div className="flex flex-col items-center w-full md:w-[320px] shrink-0 mt-10 md:mt-0">
-          <motion.div
-            initial={shouldReduce ? false : { y: -110, opacity: 0, rotate: -6 }}
-            whileInView={{ y: 0, opacity: 1, rotate: -2 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ type: 'spring', stiffness: 120, damping: 12 }}
-            className="relative flex justify-center w-full"
-          >
-            {/* Lanyard Strap */}
+          <div className="relative flex justify-center w-full">
+            {/* Static un-transformed target mirror matching the card portrait slot pixel-for-pixel */}
             <div
               aria-hidden="true"
-              className="absolute -top-28 left-1/2 w-3 h-36 bg-ink -translate-x-1/2 shadow-inner z-0"
-            />
-            {/* Lanyard Clip */}
-            <div
-              aria-hidden="true"
-              className="absolute -top-4 left-1/2 w-6 h-10 bg-white/80 rounded border border-ink/20 -translate-x-1/2 z-10 shadow-md"
-            />
-
-            {/* Hanging ID Badge with Gentle Pendulum + Desktop Drag */}
-            <motion.div
-              animate={
-                shouldReduce
-                  ? undefined
-                  : { rotate: [-2.2, 1.8, -2.2] }
-              }
-              transition={{
-                duration: 5.2,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              drag={!isTouch && !shouldReduce}
-              dragConstraints={{ top: 0, right: 0, bottom: 0, left: 0 }}
-              dragElastic={0.35}
-              whileDrag={{ scale: 1.03, cursor: 'grabbing' }}
-              style={{ transformOrigin: '50% -20px' }}
-              className={`bg-ink w-full max-w-[275px] rounded-2xl p-3 shadow-[0_20px_45px_rgba(4,17,15,0.45)] relative z-20 ${
-                !isTouch && !shouldReduce ? 'cursor-grab' : ''
-              }`}
+              className="invisible pointer-events-none select-none absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[275px] rounded-2xl p-3"
             >
-              {/* Cutout Slot */}
+              <div className="w-10 h-2.5 mx-auto mb-2.5" />
+              <div className="w-full aspect-[3/3.4] overflow-hidden rounded-xl flex items-end justify-center pt-3">
+                <div data-fly="about-target" className="w-full h-full" />
+              </div>
+              <div className="pt-3 px-1 text-xs font-mono">
+                <span>{personalInfo.firstName}</span>
+              </div>
+            </div>
+
+            {/* Fading Card Shell + Lanyard Backing */}
+            <div
+              data-fly="about-card-bg"
+              className="relative flex justify-center w-full transition-none"
+              style={{ opacity: shouldReduce ? 1 : undefined }}
+            >
+              {/* Lanyard Strap */}
               <div
                 aria-hidden="true"
-                className="w-10 h-2.5 bg-accent/80 rounded-full mx-auto mb-2.5"
+                className="absolute -top-28 left-1/2 w-3 h-36 bg-ink -translate-x-1/2 shadow-inner z-0"
+              />
+              {/* Lanyard Clip */}
+              <div
+                aria-hidden="true"
+                className="absolute -top-4 left-1/2 w-6 h-10 bg-white/80 rounded border border-ink/20 -translate-x-1/2 z-10 shadow-md"
               />
 
-              {/* Portrait Cutout Container */}
-              <div className="w-full aspect-[3/3.4] overflow-hidden rounded-xl bg-gradient-to-b from-accent-dark to-ink flex items-end justify-center pt-3">
-                <img
-                  src={taherCutout}
-                  alt={personalInfo.portraitAlt}
-                  loading="lazy"
-                  className="w-full h-full object-contain object-bottom pointer-events-none"
+              {/* Hanging ID Badge with Landing Bounce + Gentle Pendulum + Desktop Drag */}
+              <motion.div
+                key={cardActive && !shouldReduce ? 'landed' : 'idle'}
+                initial={
+                  cardActive && !shouldReduce
+                    ? { y: 8, scale: 0.97, rotate: 0 }
+                    : { y: 0, scale: 1, rotate: 0 }
+                }
+                animate={
+                  shouldReduce
+                    ? { y: 0, scale: 1, rotate: 0 }
+                    : cardActive
+                    ? {
+                        y: [8, -4, 0],
+                        scale: [0.97, 1.035, 1],
+                        rotate: [0, -2.2, 1.8, -2.2],
+                      }
+                    : { y: 0, scale: 1, rotate: 0 }
+                }
+                transition={
+                  shouldReduce
+                    ? { duration: 0 }
+                    : cardActive
+                    ? {
+                        y: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+                        scale: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+                        rotate: {
+                          delay: 0.45,
+                          duration: 5.2,
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                        },
+                      }
+                    : { duration: 0.25 }
+                }
+                drag={!isTouch && !shouldReduce && cardActive}
+                dragConstraints={{ top: 0, right: 0, bottom: 0, left: 0 }}
+                dragElastic={0.35}
+                whileDrag={{ scale: 1.03, cursor: 'grabbing' }}
+                style={{ transformOrigin: '50% -20px' }}
+                className={`bg-ink w-full max-w-[275px] rounded-2xl p-3 shadow-[0_20px_45px_rgba(4,17,15,0.45)] relative z-20 ${
+                  !isTouch && !shouldReduce && cardActive ? 'cursor-grab' : ''
+                }`}
+              >
+                {/* Cutout Slot */}
+                <div
+                  aria-hidden="true"
+                  className="w-10 h-2.5 bg-accent/80 rounded-full mx-auto mb-2.5"
                 />
-              </div>
 
-              <div className="pt-3 px-1 flex items-center justify-between text-xs font-mono">
-                <span className="text-white font-bold">{personalInfo.firstName}</span>
-                <span className="text-accent-light">{aboutContent.badgeRoleTag}</span>
-              </div>
-            </motion.div>
-          </motion.div>
+                {/* Portrait Cutout Container */}
+                <div className="w-full aspect-[3/3.4] overflow-hidden rounded-xl bg-gradient-to-b from-accent-dark to-ink flex items-end justify-center pt-3">
+                  <img
+                    data-fly="about-img"
+                    src={taherCutout}
+                    alt={personalInfo.portraitAlt}
+                    loading="eager"
+                    style={{ opacity: shouldReduce ? 1 : 0 }}
+                    className="w-full h-full object-contain object-bottom pointer-events-none"
+                  />
+                </div>
+
+                <div className="pt-3 px-1 flex items-center justify-between text-xs font-mono">
+                  <span className="text-white font-bold">{personalInfo.firstName}</span>
+                  <span className="text-accent-light">{aboutContent.badgeRoleTag}</span>
+                </div>
+              </motion.div>
+            </div>
+          </div>
         </div>
 
         {/* Right Side: Bio Content (Ink text on Teal solid background per spec) */}

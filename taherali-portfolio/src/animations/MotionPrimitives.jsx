@@ -33,7 +33,7 @@ export const WordReveal = ({
       {words.map((word, idx) => (
         <span
           key={`${word}-${idx}`}
-          className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] mr-[0.26em] last:mr-0"
+          className="inline-block overflow-hidden align-bottom pb-[0.14em] -mb-[0.14em] mr-[0.26em] last:mr-0"
         >
           <motion.span
             aria-hidden="true"

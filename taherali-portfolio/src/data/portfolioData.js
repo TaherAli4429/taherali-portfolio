@@ -322,23 +322,42 @@ export const certificatesData = {
 
 // Contact Data
 export const contactData = {
-  backgroundWord: "Contact",
-  eyebrow: "Reach Me",
-  firstNamePlaceholder: "First Name",
-  lastNamePlaceholder: "Last Name",
-  emailPlaceholder: "Email",
-  messagePlaceholder: "Type your message here",
-  permissionLabel: "I give permission to contact me at this email address.",
+  availabilityBadge: "Open to software roles",
+  heading: "Let's build something great.",
+  subtitle:
+    "Looking for a Flutter developer or software engineer in Bengaluru or remote? Reach out directly via email, phone, or the message form.",
+  localTimeLabel: "Bengaluru Local Time",
+  copyLabel: "Copy",
+  copiedLabel: "Copied!",
   responseNote:
-    "Your message is routed directly to my inbox. I typically respond within 24 hours.",
-  directPrefix: "For direct inquiries, email",
-  phonePrefix: "or call",
+    "Messages go straight to my inbox. I typically respond within 24 hours.",
+  cardLabels: {
+    email: "Email",
+    call: "Call",
+    whatsapp: "WhatsApp",
+    whatsappSub: "Chat on WhatsApp",
+    github: "GitHub",
+    githubSub: "github.com/TaherAli4429",
+    linkedin: "LinkedIn",
+    linkedinSub: "Connect on LinkedIn",
+  },
+  firstNameLabel: "First Name",
+  lastNameLabel: "Last Name",
+  emailLabel: "Email Address",
+  messageLabel: "Message",
+  permissionLabel: "I give permission to contact me back at this email address.",
   sendLabel: "Send Message",
   sendingLabel: "Sending...",
-  sentLabel: "Sent Successfully",
+  sentLabel: "Message Sent!",
   draftOpenedLabel: "Email Draft Opened",
-  errorInvalidLabel: "Please complete all required fields.",
-  errorFailedLabel: "Delivery failed — email me directly.",
+  errorFailedLabel: "Delivery failed — please email me directly using the card on the left.",
+  fieldErrors: {
+    firstNameRequired: "Please enter your first name.",
+    emailRequired: "Please enter your email address.",
+    emailInvalid: "Please enter a valid email address.",
+    messageRequired: "Please enter a short message.",
+    permissionRequired: "Please confirm contact permission before sending.",
+  },
 };
 
 // Footer Data

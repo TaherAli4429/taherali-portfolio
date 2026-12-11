@@ -6,6 +6,7 @@ import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
+import FlyingPhoto from './components/FlyingPhoto';
 import TechnicalSkills from './components/TechnicalSkills';
 import Services from './components/Services';
 import Projects from './components/Projects';
@@ -19,18 +20,25 @@ import SocialDock from './components/SocialDock';
 
 function PortfolioShell() {
   const [heroReady, setHeroReady] = useState(false);
+  const [cardLanded, setCardLanded] = useState(false);
+
   const handlePreloaderDone = useCallback(() => setHeroReady(true), []);
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white">
       <CursorParticles />
       <SocialDock ready={heroReady} />
+      <FlyingPhoto
+        ready={heroReady}
+        landed={cardLanded}
+        onLandChange={setCardLanded}
+      />
       <Preloader onComplete={handlePreloaderDone} />
       <Navbar />
 
       <main>
         <Hero ready={heroReady} />
-        <About />
+        <About landed={cardLanded} />
         <TechnicalSkills />
         <Services />
         <Projects />

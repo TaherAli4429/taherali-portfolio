@@ -1,28 +1,19 @@
 import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useLenis } from 'lenis/react';
 import { Download } from 'lucide-react';
 import taherCutout from '../assets/taher-cutout.webp';
 import { heroContent, personalInfo } from '../data/portfolioData';
 import { Magnetic, WordReveal } from '../animations/MotionPrimitives';
-import { useIsTouch } from '../animations/useIsTouch';
 
 const Hero = ({ ready = true }) => {
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
   const lenis = useLenis();
-  const isTouch = useIsTouch();
   const shouldReduce = useReducedMotion();
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isVideoReady, setIsVideoReady] = useState(false);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-  const photoY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  const photoScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
 
   const hasVideo = Boolean(heroContent.videoSrc);
 
@@ -94,25 +85,16 @@ const Hero = ({ ready = true }) => {
         className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#0A0A0A]/85 via-transparent to-transparent z-[4]"
       />
 
-      {/* Desktop Cutout Portrait Layer (Right/Center-Right on lg: >=1024px, Never Cropped) */}
-      <motion.div
-        style={
-          shouldReduce || isTouch
-            ? undefined
-            : { y: photoY, scale: photoScale }
-        }
-        className="pointer-events-none hidden lg:flex absolute bottom-0 right-[4%] xl:right-[8%] h-[82svh] max-w-[46vw] z-[3] items-end justify-center"
-      >
-        <motion.img
+      {/* Desktop Cutout Portrait Layer (Right/Center-Right on lg: >=1024px, Fixed resting rect for scrubbed handoff) */}
+      <div className="pointer-events-none hidden lg:flex absolute bottom-0 right-[4%] xl:right-[8%] h-[82svh] max-w-[46vw] z-[3] items-end justify-center">
+        <img
+          data-fly="hero-desktop"
           src={taherCutout}
           alt={personalInfo.portraitAlt}
           loading="eager"
-          initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 24 }}
-          animate={ready ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
           className="h-full w-auto object-contain object-bottom drop-shadow-[0_24px_60px_rgba(4,17,15,0.65)]"
         />
-      </motion.div>
+      </div>
 
       {/* Main Content Container */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-5 md:px-10 lg:pl-24 lg:pr-12 pt-20 pb-28 lg:pt-28 lg:pb-16 flex-1 flex flex-col justify-between lg:justify-end">
@@ -120,6 +102,7 @@ const Hero = ({ ready = true }) => {
         <div className="lg:hidden w-full flex justify-center items-end pt-1 pb-3 shrink-0">
           <div className="relative w-full max-w-[300px] md:max-w-[360px] h-[30svh] md:h-[38svh] min-h-[180px] max-h-[340px] flex items-end justify-center">
             <img
+              data-fly="hero-mobile"
               src={taherCutout}
               alt={personalInfo.portraitAlt}
               loading="eager"
