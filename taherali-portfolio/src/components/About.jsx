@@ -4,7 +4,7 @@ import { aboutContent, personalInfo } from '../data/portfolioData';
 import { AnimatedText, FadeParagraph } from '../animations/MotionPrimitives';
 import { useIsTouch } from '../animations/useIsTouch';
 
-// High-craft inline brand SVGs (Flutter, Dart, Java, Python, Spring Boot)
+// High-craft inline brand SVGs (Flutter, Dart, Java, Python)
 const TechLogo = ({ name }) => {
   if (name === 'Flutter') {
     return (
@@ -55,13 +55,7 @@ const TechLogo = ({ name }) => {
       </svg>
     );
   }
-  return (
-    <svg className="w-14 h-14 md:w-16 md:h-16" viewBox="0 0 128 128" fill="none" aria-hidden="true">
-      <rect width="128" height="128" rx="24" fill="#04110F" />
-      <polygon points="64,20 102,42 102,86 64,108 26,86 26,42" stroke="#7EE7D3" strokeWidth="6" fill="#12A58C" fillOpacity="0.22" />
-      <path d="M64 40v36M48 62l16-22 16 22" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return null;
 };
 
 const About = ({ landed = false }) => {
@@ -214,7 +208,7 @@ const About = ({ landed = false }) => {
             </div>
           </div>
 
-          {/* Tech Icons Row (Flutter, Dart, Java, Python, Spring Boot) */}
+          {/* Tech Icons Row (Flutter, Dart, Java, Python) */}
           <div className="flex flex-wrap items-center gap-5 sm:gap-7">
             {aboutContent.stackIcons.map((name, idx) => (
               <motion.div

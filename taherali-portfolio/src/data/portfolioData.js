@@ -8,7 +8,7 @@ export const personalInfo = {
   name: "Taherali Tharadara",
   firstName: "Taherali",
   brandName: "Taherali",
-  title: "Software Engineer | Flutter & Java Developer",
+  title: "Software Engineer | Flutter Developer",
   location: "Bengaluru, India",
   phone: "+91 7984101767",
   phoneHref: "tel:+917984101767",
@@ -17,7 +17,7 @@ export const personalInfo = {
     secondary: "",
   },
   summary:
-    "Flutter Developer with 1 year 8 months of internship experience building cross-platform mobile applications using Flutter and Dart. Experienced in REST API integration and responsive, user-friendly interfaces, with backend fundamentals in Java, Python, Spring Boot, and MySQL, and strong software engineering and problem-solving skills.",
+    "Flutter Developer with 1 year 8 months of internship experience building cross-platform mobile applications using Flutter and Dart. Experienced in REST API integration and responsive, user-friendly interfaces, with backend fundamentals in Java, Python, and MySQL, and strong software engineering and problem-solving skills.",
   resumeUrl: "/Taherali_Tharadara_Resume.pdf",
   resumeFileName: "Taherali_Tharadara_Resume.pdf",
   hireMeClipboardMessage:
@@ -68,9 +68,9 @@ export const preloaderData = {
 
 export const heroContent = {
   greeting: "Hi, I'm Taherali Tharadara",
-  titleHighlight: "Software Engineer | Flutter & Java Developer",
+  titleHighlight: "Software Engineer | Flutter Developer",
   subtitle:
-    "Flutter Developer with 1 year 8 months of internship experience building cross-platform apps, REST APIs, and Spring Boot / MySQL backend systems.",
+    "Flutter Developer with 1 year 8 months of internship experience building cross-platform apps, REST APIs, and Java / MySQL backend systems.",
   // Add a video file path here when available; Play Reel shows automatically when non-null
   videoSrc: null,
   playLabel: "Play Reel",
@@ -84,7 +84,7 @@ export const heroContent = {
 
 export const aboutContent = {
   heading: "Hello!",
-  bio: `Hi, I'm Taherali Tharadara, a Software Engineer, Flutter & Java Developer, and MCA candidate based in Bengaluru, India. With 1 year 8 months of internship experience building cross-platform Flutter and Dart applications, I focus on MVVM architecture, responsive interfaces, REST API integration, and backend fundamentals in Java, Python, Spring Boot, and MySQL.`,
+  bio: `Hi, I'm Taherali Tharadara, a Software Engineer, Flutter Developer, and MCA candidate based in Bengaluru, India. With 1 year 8 months of internship experience building cross-platform Flutter and Dart applications, I focus on MVVM architecture, responsive interfaces, REST API integration, and backend fundamentals in Java, Python, and MySQL.`,
   interestsLabel: "Technical Focus",
   interests: [
     "Software Engineering",
@@ -94,7 +94,7 @@ export const aboutContent = {
   ],
   badgeRoleTag: "Flutter & Backend",
   badgeDragHint: "Drag ID card",
-  stackIcons: ["Flutter", "Dart", "Java", "Python", "Spring Boot"],
+  stackIcons: ["Flutter", "Dart", "Java", "Python"],
 };
 
 // Process Data (Rewritten for mobile + backend workflow; maps to Services.jsx #process)
@@ -122,7 +122,7 @@ export const processContent = {
     {
       number: "04",
       title: "Integrate REST APIs",
-      text: "Connect Flutter clients to Spring Boot services through REST APIs and verify requests cleanly with Postman.",
+      text: "Connect Flutter clients to backend services through REST APIs and verify requests cleanly with Postman.",
     },
     {
       number: "05",
@@ -139,7 +139,7 @@ export const technicalSkills = {
   heading: "My Skillset",
   subtitle:
     "Verified languages, mobile architectures, backend frameworks, core fundamentals, and engineering tools from my resume.",
-  marqueeRowA: ["Flutter", "Dart", "Java", "Spring Boot", "Python", "MySQL"],
+  marqueeRowA: ["Flutter", "Dart", "Java", "Python", "MySQL"],
   marqueeRowB: ["C", "REST APIs", "MVVM Architecture", "MVC Architecture", "Git", "GitHub", "Postman"],
   categories: [
     {
@@ -148,7 +148,7 @@ export const technicalSkills = {
     },
     {
       title: "Backend Development & Databases",
-      skills: ["Spring Boot", "REST APIs", "MySQL"],
+      skills: ["REST APIs", "MySQL"],
     },
     {
       title: "Mobile App Development",
@@ -257,7 +257,7 @@ export const experienceData = {
   list: [
     {
       organization: "Inspire Software Co.",
-      role: "Flutter Developer Intern",
+      role: "Flutter Developer",
       duration: "March 2024 – October 2025 (1 Year 8 Months)",
       location: "Siddhpur, Gujarat, India",
       responsibilities: [
@@ -367,7 +367,7 @@ export const contactData = {
 export const footerData = {
   taglines: [
     "Flutter & Dart Mobile Engineering",
-    "Java, Spring Boot & MySQL Backends",
+    "Java & MySQL Backend Systems",
     "REST API Integration & Clean Architecture",
   ],
   credential: "MCA Candidate · REVA University",
